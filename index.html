@@ -81,6 +81,7 @@ tfoot td.l{text-align:left}
 .note{font-size:12px;color:var(--mut);margin:8px 2px 0;line-height:1.5}
 .foot-note{text-align:center;color:var(--mut);font-size:12px;margin:24px 0 8px}
 .foot-note b{color:var(--blue2)}
+tr.grp td{background:#f8faff;font-weight:600;cursor:pointer}tr.grp td:first-child{white-space:nowrap}tr.sub td:first-child{padding-left:28px;color:#334}tr.sub td{font-size:12.5px}.car{display:inline-block;width:14px;color:#64748b;transition:transform .15s}tr.grp.open .car{transform:rotate(90deg)}td.z{color:#cbd5e1}#t-thang th:first-child,#t-thang td:first-child{position:sticky;left:0;z-index:1;background:inherit}#t-thang thead th:first-child{z-index:2}#t-thang tbody td:first-child{background:#fff}#t-thang tr.grp td:first-child{background:#f8faff}
 .toast{position:fixed;right:16px;bottom:16px;background:#0f1b3d;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 @media print{.btns,.tabs,.ctrl{display:none}}
@@ -115,6 +116,7 @@ tfoot td.l{text-align:left}
   <nav class="tabs">
     <button class="tab on" data-go="s-tq"><span class="dot" style="color:#2563eb"></span>Tổng quan</button>
     <button class="tab" data-go="s-dt"><span class="dot" style="color:#f97316"></span>Doanh thu</button>
+    <button class="tab" data-go="s-thang"><span class="dot" style="color:#0ea5e9"></span>Theo tháng</button>
     <button class="tab" data-go="s-nhom"><span class="dot" style="color:#14b8a6"></span>Nhóm dịch vụ</button>
     <button class="tab" data-go="s-sl"><span class="dot" style="color:#8b5cf6"></span>Sản lượng</button>
     <button class="tab" data-go="s-ct"><span class="dot" style="color:#ec4899"></span>Chi tiết</button>
@@ -131,6 +133,19 @@ tfoot td.l{text-align:left}
       <div class="card" style="--cc:#2563eb"><div class="ch"><span class="sq"></span><h3>Doanh thu theo tháng năm 2026</h3></div><div class="cb"><div class="cv"><canvas id="c-thang"></canvas></div></div></div>
       <div class="card" style="--cc:#f97316"><div class="ch"><span class="sq"></span><h3>DTKH 2026 so với 2025</h3></div><div class="cb"><div class="cv"><canvas id="c-yoy"></canvas></div></div></div>
     </div>
+  </section>
+
+  <section id="s-thang">
+    <div class="sec-h"><h2>Doanh thu từng tháng</h2><small>Đơn vị: triệu đồng · bấm tên nhóm để xem từng dịch vụ</small>
+      <div class="ctrl">
+        <select id="mt-ct"><option value="dt">DTKH</option><option value="scn">DT SCN</option></select>
+        <select id="mt-nam"><option value="2026">Năm 2026</option><option value="2025">Năm 2025</option></select>
+        <button class="btn g" id="mt-mo">Mở rộng tất cả</button>
+      </div>
+    </div>
+    <div class="card" style="--cc:#0ea5e9"><div class="ch"><span class="sq"></span><h3 id="mt-h">Bảng doanh thu theo tháng</h3></div>
+      <div class="cb"><div class="tw" style="max-height:640px"><table id="t-thang"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+      <p class="note">Cột cuối so sánh tổng năm đang xem với cùng các tháng năm trước.</p></div></div>
   </section>
 
   <section id="s-nhom">
@@ -340,8 +355,37 @@ function render(){
   document.getElementById('m-sodv').textContent=c.svc.length; document.getElementById('m-sonhom').textContent=c.G.length;
   const fn=document.getElementById('f-nhom'), cur=fn.value;
   fn.innerHTML='<option value="">Tất cả nhóm</option>'+c.G.map(g=>`<option ${g.nhom===cur?'selected':''}>${esc(g.nhom)}</option>`).join('');
-  renderKPI(c); renderCharts(c); renderNhom(c); renderDV(c);
+  renderKPI(c); renderCharts(c); renderThang(c); renderNhom(c); renderDV(c);
 }
+
+const MT={open:new Set()};
+function renderThang(c){
+  const k=document.getElementById('mt-ct').value, y=+document.getElementById('mt-nam').value;
+  const o=(y-2025)*12, last=y===2026?c.L:23, n=last-o+1, cols=[...Array(n).keys()].map(i=>o+i);
+  const prevOf=(a)=>y===2026?sum(a,0,c.L-12):null;
+  const cell=(v)=>v?`<td>${nf0.format(Math.round(v/1e6))}</td>`:'<td class="z">–</td>';
+  const ch=(cur,prev)=>prev==null?'<td></td>':`<td>${badge(prev?cur/prev-1:null)}</td>`;
+  document.getElementById('mt-h').textContent=(k==='dt'?'DTKH':'DT SCN')+' từng tháng năm '+y;
+  const t=document.getElementById('t-thang');
+  t.tHead.innerHTML='<tr><th class="l">Nhóm / dịch vụ</th>'+cols.map(i=>`<th>T${i-o+1}</th>`).join('')+`<th>Tổng ${y===2026?'lũy kế':'năm'}</th><th>${y===2026?'So cùng kỳ':''}</th></tr>`;
+  const groups=[...c.G].map(g=>({nhom:g.nhom,svc:c.svc.filter(s=>s.nhom===g.nhom)}));
+  const tot=new Array(24).fill(0);
+  let h='';
+  for(const g of groups){
+    const m=new Array(24).fill(0); g.svc.forEach(s=>s[k].forEach((v,i)=>m[i]+=v)); m.forEach((v,i)=>tot[i]+=v);
+    const T=sum(m,o,last), P=prevOf(m); const open=MT.open.has(g.nhom);
+    const subs=g.svc.filter(s=>sum(s[k],o,last)).sort((a,b)=>sum(b[k],o,last)-sum(a[k],o,last));
+    h+=`<tr class="grp${open?' open':''}" data-g="${esc(g.nhom)}"><td class="l"><span class="car">▸</span><span class="sw" style="background:${c.colorOf[g.nhom]}"></span>${esc(g.nhom)} <small style="color:#94a3b8;font-weight:500">(${subs.length})</small></td>${cols.map(i=>cell(m[i])).join('')}<td><b>${nf0.format(Math.round(T/1e6))}</b></td>${ch(T,P)}</tr>`;
+    if(open) h+=subs.map(s=>{const a=s[k],T2=sum(a,o,last),P2=prevOf(a);return `<tr class="sub"><td class="l">${esc(s.ten)}${tags(s)}</td>${cols.map(i=>cell(a[i])).join('')}<td><b>${nf0.format(Math.round(T2/1e6))}</b></td>${P2==null?'<td></td>':`<td>${P2?badge(T2/P2-1):'<span class="bdg t-new">Mới</span>'}</td>`}</tr>`}).join('');
+  }
+  t.tBodies[0].innerHTML=h;
+  const TT=sum(tot,o,last), PP=prevOf(tot);
+  t.tFoot.innerHTML=`<tr><td class="l">Tổng</td>${cols.map(i=>`<td>${nf0.format(Math.round(tot[i]/1e6))}</td>`).join('')}<td>${nf0.format(Math.round(TT/1e6))}</td><td>${PP==null?'':pct(PP?TT/PP-1:null)}</td></tr>`;
+  t.tBodies[0].querySelectorAll('tr.grp').forEach(r=>r.addEventListener('click',()=>{const g=r.dataset.g;MT.open.has(g)?MT.open.delete(g):MT.open.add(g);renderThang(calc())}));
+  document.getElementById('mt-mo').textContent=MT.open.size>=groups.length?'Thu gọn tất cả':'Mở rộng tất cả';
+}
+['mt-ct','mt-nam'].forEach(id=>document.getElementById(id).addEventListener('change',()=>renderThang(calc())));
+document.getElementById('mt-mo').addEventListener('click',()=>{const c=calc();if(MT.open.size>=c.G.length)MT.open.clear();else c.G.forEach(g=>MT.open.add(g.nhom));renderThang(c)});
 
 // ---------- Điều khiển ----------
 document.getElementById('sel-thang').addEventListener('change',e=>{S.m=+e.target.value;render()});
