@@ -150,6 +150,7 @@ tbody tr:hover{background:#fbf8ea}
 tfoot td{background:#fdf1d6;color:#7a4a0e;border-top:2px solid #f3dca6}
 tr.grp td,tr.svc td{background:#f9f6e6!important}
 #t-thang tbody td:first-child{background:#fffdf3}
+#t-svc-m th:nth-child(2),#t-svc-m td:nth-child(2){position:sticky;left:0;z-index:1;background:#fffdf3;min-width:190px}#t-svc-m td:nth-child(3){font-size:12px;white-space:nowrap}#t-svc-m thead th:nth-child(2){z-index:2;background:#f6f2dc}#t-svc-m tfoot td:nth-child(2){background:#fdf1d6}
 .tag{font-weight:800}.t-stop{background:#fbe0da;color:#a33a2a}.t-focus{background:#e8f3e5;color:#2f6b3c}.t-new{background:#e3d9f4;color:#5b3f9e}.t-warn{background:#fff3d9;color:#8a5a12}
 .pos{color:#2f6b3c}.neg{color:#a33a2a}
 .note{color:#7b7561;font-weight:700}
@@ -248,6 +249,12 @@ tr.nt td{background:#fff8e6;font-size:12.5px;color:#5c5440;white-space:normal;li
     <div class="card" style="--cc:#0ea5e9"><div class="ch"><span class="sq"></span><h3 id="mt-h">Bảng doanh thu theo tháng</h3></div>
       <div class="cb"><div class="tw" style="max-height:640px"><table id="t-thang"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
       <p class="note">Cột cuối so sánh tổng năm đang xem với cùng các tháng năm trước.</p></div></div>
+    <div class="card" style="--cc:#6cc4b8;margin-top:18px"><div class="ch"><span class="sq"></span><h3 id="ms-h">Doanh thu từng dịch vụ theo tháng</h3>
+      <div class="ctrl" style="margin-left:auto"><select id="ms-n" style="width:auto;max-width:200px"><option value="">Tất cả nhóm</option></select>
+      <input id="ms-q" placeholder="Tìm dịch vụ…" style="padding:6px 10px;border-radius:10px;border:1px solid #e3dcbd;font:inherit">
+      <label style="font-size:12.5px;white-space:nowrap"><input type="checkbox" id="ms-0"> Hiện dịch vụ chưa có DT</label></div></div>
+      <div class="cb"><div class="tw" style="max-height:680px"><table id="t-svc-m"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+      <p class="note">Sắp xếp theo tổng doanh thu giảm dần. Dùng chung lựa chọn DTKH/SCN và năm ở trên. Đơn vị: triệu đồng.</p></div></div>
   </section>
 
   <section id="s-nhom">
@@ -516,7 +523,25 @@ function renderThang(c){
   t.tFoot.innerHTML=`<tr><td class="l">Tổng</td>${cols.map(i=>`<td>${nf0.format(Math.round(tot[i]/1e6))}</td>`).join('')}<td>${nf0.format(Math.round(TT/1e6))}</td><td>${PP==null?'':pct(PP?TT/PP-1:null)}</td></tr>`;
   t.tBodies[0].querySelectorAll('tr.grp').forEach(r=>r.addEventListener('click',()=>{const g=r.dataset.g;MT.open.has(g)?MT.open.delete(g):MT.open.add(g);renderThang(calc())}));
   document.getElementById('mt-mo').textContent=MT.open.size>=groups.length?'Thu gọn tất cả':'Mở rộng tất cả';
+  renderSvcM(c,k,y,o,last,cols,prevOf,cell);
 }
+function renderSvcM(c,k,y,o,last,cols,prevOf,cell){
+  const sn=document.getElementById('ms-n');
+  if(sn.options.length<=1) c.G.forEach(g=>sn.add(new Option(g.nhom,g.nhom)));
+  const fn=sn.value, q=document.getElementById('ms-q').value.trim().toLowerCase(), all=document.getElementById('ms-0').checked;
+  document.getElementById('ms-h').textContent=(k==='dt'?'DTKH':'DT SCN')+' từng dịch vụ theo tháng năm '+y;
+  const rows=c.svc.map(s=>({s,T:sum(s[k],o,last),P:prevOf(s[k])}))
+    .filter(r=>(!fn||r.s.nhom===fn)&&(!q||(r.s.ten+' '+(r.s.ma||'')).toLowerCase().includes(q))&&(all||r.T))
+    .sort((a,b)=>b.T-a.T||a.s.ten.localeCompare(b.s.ten,'vi'));
+  const GT=rows.reduce((a,r)=>a+r.T,0);
+  const t=document.getElementById('t-svc-m');
+  t.tHead.innerHTML='<tr><th>#</th><th class="l">Dịch vụ</th><th class="l">Nhóm</th>'+cols.map(i=>`<th>T${i-o+1}</th>`).join('')+`<th>Tổng ${y===2026?'lũy kế':'năm'}</th><th>Tỷ trọng</th><th>${y===2026?'So cùng kỳ':''}</th></tr>`;
+  t.tBodies[0].innerHTML=rows.map((r,j)=>{const a=r.s[k];return `<tr><td style="color:#a89f86">${j+1}</td><td class="l">${esc(r.s.ten)}${tags(r.s)}</td><td class="l"><span class="sw" style="background:${c.colorOf[r.s.nhom]}"></span>${esc(r.s.nhom)}</td>${cols.map(i=>cell(a[i])).join('')}<td><b>${nf0.format(Math.round(r.T/1e6))}</b></td><td>${GT?(r.T/GT*100).toFixed(1)+'%':''}</td>${r.P==null?'<td></td>':`<td>${r.P?badge(r.T/r.P-1):(r.T?'<span class="bdg t-new">Mới</span>':'')}</td>`}</tr>`}).join('')||`<tr><td colspan="${cols.length+6}" style="text-align:center;color:#a89f86">Không có dịch vụ phù hợp</td></tr>`;
+  const m=new Array(24).fill(0); rows.forEach(r=>r.s[k].forEach((v,i)=>m[i]+=v)); const PP=prevOf(m);
+  t.tFoot.innerHTML=`<tr><td></td><td class="l">Tổng (${rows.length} dịch vụ)</td><td></td>${cols.map(i=>`<td>${nf0.format(Math.round(m[i]/1e6))}</td>`).join('')}<td>${nf0.format(Math.round(GT/1e6))}</td><td></td><td>${PP==null?'':pct(PP?GT/PP-1:null)}</td></tr>`;
+}
+['ms-n','ms-0'].forEach(id=>document.getElementById(id).addEventListener('change',()=>renderThang(calc())));
+document.getElementById('ms-q').addEventListener('input',()=>renderThang(calc()));
 ['mt-ct','mt-nam'].forEach(id=>document.getElementById(id).addEventListener('change',()=>renderThang(calc())));
 document.getElementById('mt-mo').addEventListener('click',()=>{const c=calc();if(MT.open.size>=c.G.length)MT.open.clear();else c.G.forEach(g=>MT.open.add(g.nhom));renderThang(c)});
 
