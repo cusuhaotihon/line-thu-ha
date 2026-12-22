@@ -22,10 +22,11 @@ d = open(data, encoding='utf-8').read()
 dj = json.loads(d)
 if len(dj.get('svc', [])) < 20:
     sys.exit('Dữ liệu quá ít dịch vụ, dừng lại để không ghi đè web: %d' % len(dj.get('svc', [])))
-build = hashlib.sha1(d.encode()).hexdigest()[:12]
+tpl = open(os.path.join(tools, 'template.html'), encoding='utf-8').read()
+build = hashlib.sha1((d + tpl).encode()).hexdigest()[:12]
 old = os.path.join(root, 'version.json')
 if os.path.exists(old) and json.load(open(old)).get('build') == build:
-    print('Không có thay đổi dữ liệu.'); sys.exit(0)
+    print('Không có thay đổi dữ liệu hay giao diện.'); sys.exit(0)
 t = open(os.path.join(tools, 'template.html'), encoding='utf-8').read()
 html = t.replace('/*__DATA__*/null', d).replace("/*__BUILD__*/'dev'", json.dumps(build))
 open(os.path.join(root, 'index.html'), 'w', encoding='utf-8').write(html)
