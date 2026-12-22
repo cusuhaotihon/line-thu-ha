@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DVND · Thu Hà</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#eef2f7;--card:#fff;--line:#e3e9f2;--ink:#0f1b3d;--mut:#6b7a99;--blue:#2563eb;--blue2:#1d4ed8;--green:#10b981;--purple:#8b5cf6;--orange:#f97316;--pink:#ec4899;--teal:#14b8a6;--red:#ef4444;--amber:#f59e0b;--r:16px;--sh:0 6px 24px rgba(30,60,120,.08)}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:var(--ink);background:radial-gradient(1200px 600px at 0 0,#dde9ff 0,transparent 60%),radial-gradient(900px 500px at 100% 100%,#ece6ff 0,transparent 60%),var(--bg);min-height:100vh}
+.wrap{max-width:1280px;margin:0 auto;padding:16px}
+/* Header */
+.hero{position:relative;background:linear-gradient(120deg,#fff 0,#f3f7ff 60%,#eef0ff 100%);border-radius:var(--r);box-shadow:var(--sh);padding:18px 20px;border-left:5px solid var(--blue);overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#c7d8ff88,transparent 70%)}
+.hrow{display:flex;gap:16px;align-items:center;flex-wrap:wrap;position:relative;z-index:1}
+.logo{width:64px;height:64px;border-radius:18px;background:linear-gradient(145deg,#3b82f6,#1e40af);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;box-shadow:0 8px 20px #2563eb55;letter-spacing:.5px}
+.ttl{flex:1;min-width:240px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;background:#efe9ff;color:#6d28d9;border:1px solid #ddd0ff}
+h1{margin:6px 0 0;font-size:26px;font-weight:800;color:#1e3a8a}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font-family:inherit!important;border:0;border-radius:10px;padding:9px 14px;font:600 13px 'Be Vietnam Pro';cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.btn.p{background:linear-gradient(180deg,#3b82f6,#1d4ed8);color:#fff;box-shadow:0 4px 12px #2563eb44}
+.btn.g{background:#fff;color:var(--blue2);border:1px solid #cfdcf5}
+.btn:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;position:relative;z-index:1}
+.chip{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);padding:7px 12px;border-radius:10px;font-size:13px;font-weight:500}
+.chip.ok{background:#ecfdf5;border-color:#a7f3d0;color:#047857}
+.chip.warn{background:#fff7ed;border-color:#fed7aa;color:#c2410c}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+/* Tabs */
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.tab{font-family:inherit!important;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;font:600 14px 'Be Vietnam Pro';color:var(--ink);cursor:pointer;display:flex;gap:8px;align-items:center;justify-content:center;box-shadow:var(--sh)}
+.tab .dot{width:10px;height:10px}
+.tab.on{background:linear-gradient(180deg,#eff5ff,#fff);border-color:#93b4f5;color:var(--blue2)}
+.sec-h{display:flex;align-items:baseline;gap:10px;margin:18px 2px 10px;flex-wrap:wrap}
+.sec-h h2{margin:0;font-size:17px;font-weight:700;color:#1e3a8a}
+.sec-h small{color:var(--mut);font-size:12px}
+.ctrl{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,input[type=search]{font:500 13px 'Be Vietnam Pro',system-ui,sans-serif;border:1px solid #bcd0f3;border-radius:10px;padding:7px 10px;background:#fff;color:var(--ink)}
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}
+.kpi{position:relative;background:var(--card);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh);border:1px solid var(--line);overflow:hidden}
+.kpi:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,var(--c1) 0,transparent 55%);opacity:.08}
+.kpi .top{display:flex;gap:12px;align-items:center;position:relative}
+.ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 6px 14px color-mix(in srgb,var(--c1) 40%,transparent);flex:none}
+.ic svg{width:22px;height:22px}
+.kv{font-size:22px;font-weight:800;color:var(--c2);line-height:1.1;white-space:nowrap}
+.kl{font-size:11px;font-weight:700;text-transform:uppercase;color:#334;letter-spacing:.3px;margin-top:2px}
+.kpi .spark{margin-left:auto;width:64px;height:32px;flex:none}
+.kpi .top>div:nth-child(2){min-width:0}
+.kpi .foot{border-top:1px dashed var(--line);margin-top:12px;padding-top:8px;font-size:12px;color:var(--mut);position:relative;display:flex;justify-content:space-between;gap:6px}
+.bdg{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.up{background:#dcfce7;color:#15803d}.dn{background:#fee2e2;color:#b91c1c}.flat{background:#eef2f7;color:#475569}
+/* Cards */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--line);border-top:4px solid var(--cc,var(--blue));overflow:hidden}
+.card .ch{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--cc,var(--blue)) 7%,#fff),#fff)}
+.card .ch h3{margin:0;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--cc,var(--blue2));flex:1}
+.card .ch .sq{width:12px;height:12px;border-radius:3px;background:var(--cc,var(--blue))}
+.card .cb{padding:14px 16px}
+.cv{position:relative;height:300px}
+/* Tables */
+.tw{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+thead th{background:linear-gradient(180deg,#eef4ff,#e3ecff);color:#1e3a8a;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.2px;padding:10px 8px;text-align:right;position:sticky;top:0;cursor:pointer;white-space:nowrap}
+th.l,td.l{text-align:left}
+tbody td{padding:8px 8px;border-top:1px solid #edf1f7;text-align:right;white-space:nowrap}
+tbody tr:hover{background:#f5f8ff}
+tfoot td{padding:10px;background:#f4f1ff;color:#5b21b6;font-weight:700;text-align:right;border-top:2px solid #ddd6fe}
+tfoot td.l{text-align:left}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px}
+.t-stop{background:#fee2e2;color:#b91c1c}.t-focus{background:#dcfce7;color:#15803d}.t-new{background:#e0e7ff;color:#4338ca}.t-warn{background:#fef3c7;color:#b45309}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.pos{color:#15803d;font-weight:600}.neg{color:#b91c1c;font-weight:600}
+.note{font-size:12px;color:var(--mut);margin:8px 2px 0;line-height:1.5}
+.foot-note{text-align:center;color:var(--mut);font-size:12px;margin:24px 0 8px}
+.foot-note b{color:var(--blue2)}
+tr.grp td{background:#f8faff;font-weight:600;cursor:pointer}tr.grp td:first-child{white-space:nowrap}tr.sub td:first-child{padding-left:28px;color:#334}tr.sub td{font-size:12.5px}.car{display:inline-block;width:14px;color:#64748b;transition:transform .15s}tr.grp.open .car{transform:rotate(90deg)}td.z{color:#cbd5e1}#t-thang th:first-child,#t-thang td:first-child{position:sticky;left:0;z-index:1;background:inherit}#t-thang thead th:first-child{z-index:2}#t-thang tbody td:first-child{background:#fff}#t-thang tr.grp td:first-child{background:#f8faff}
+body{padding-left:290px}
+.side{position:fixed;left:12px;top:12px;bottom:12px;width:266px;background:#fffdf3;border-radius:28px;padding:18px 12px 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 10px 26px -14px rgba(86,74,30,.35);display:flex;flex-direction:column;gap:4px;font-family:Nunito,'Be Vietnam Pro',system-ui,sans-serif;z-index:5;overflow-y:auto;border:1px solid #efe9cf}
+.side-brand{display:flex;gap:10px;align-items:center;padding:0 8px 14px;border-bottom:1px solid #efe9cf;margin-bottom:8px}
+.side-logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#3b82f6,#1e40af);color:#fff;font-weight:900;display:grid;place-items:center;font-size:15px}
+.side-brand b{display:block;font-size:18px;font-weight:900;color:#2d2a20;line-height:1.1}.side-brand small{font-size:12px;font-weight:700;color:#7b7561}
+.nb{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:3px 8px;min-height:44px;border-radius:14px;font-size:15.5px;font-weight:700;color:#2d2a20;cursor:pointer}
+.nb:hover{background:#f6f2dc}.nb.on{background:#e8f3e5;font-weight:800}
+.nb:focus-visible{outline:2px solid #2d2a20;outline-offset:1px}
+.ni{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;flex:none}.ni svg{width:24px;height:24px}
+.nh{font-style:normal;font-size:11.5px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:#7b7561;padding:10px 10px 2px}
+.side hr{border:0;border-top:1px solid #efe9cf;margin:8px 6px 0}
+.side-user{margin-top:auto;display:flex;gap:10px;align-items:center;background:#f6f2dc;border-radius:18px;padding:10px 12px}
+.side-av{width:36px;height:36px;border-radius:50%;background:#f9dcc4;display:grid;place-items:center;font-weight:900;color:#9a3412;font-size:13px}
+.side-user b{display:block;font-size:14px;font-weight:800;color:#2d2a20}.side-user small{font-size:12px;font-weight:700;color:#7b7561}
+.tabs{display:none}
+.page-h{font-size:22px;font-weight:800;color:#1e3a8a;margin:18px 2px 0}
+@media(max-width:900px){body{padding-left:0}.side{position:sticky;top:0;left:0;right:0;bottom:auto;width:auto;border-radius:0 0 20px 20px;flex-direction:row;align-items:center;overflow-x:auto;padding:8px 10px;gap:6px;scrollbar-width:none}
+.side-brand,.nh,.side hr,.side-user{display:none}.nb{width:auto;flex:none;white-space:nowrap;padding:3px 12px 3px 6px;font-size:14px}}
+/* danh mục gói */
+tr.svc td{background:#f8faff;font-weight:600;cursor:pointer}tr.svc.open .car{transform:rotate(90deg)}
+tr.pk td:first-child{padding-left:30px}tr.pk td{font-size:12.5px}tr.pk.off td{color:#94a3b8}
+.st{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}.st.on{background:#dcfce7;color:#15803d}.st.off{background:#f1f5f9;color:#64748b}.st.new{background:#e0e7ff;color:#4338ca}
+.toast{position:fixed;right:16px;bottom:16px;background:#0f1b3d;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media print{.btns,.tabs,.ctrl{display:none}}
+
+/* ===== Giao diện theo yiqixue ===== */
+:root{--bg:#f2f0dd;--card:#fffdf3;--line:#ece6cc;--ink:#2d2a20;--mut:#7b7561;--blue:#f0a63c;--blue2:#2d2a20}
+body{font-family:Nunito,'Be Vietnam Pro',system-ui,sans-serif;color:var(--ink);background-color:#fff9ec;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280' viewBox='0 0 280 280'%3E%3Cdefs%3E%3Cpattern id='g' width='4' height='4' patternUnits='userSpaceOnUse'%3E%3Crect width='4' height='4' fill='%23fff'/%3E%3Crect width='2' height='4' fill='%23e05a50' fill-opacity='.55'/%3E%3Crect width='4' height='2' fill='%23e05a50' fill-opacity='.55'/%3E%3C/pattern%3E%3C/defs%3E%3Cg opacity='.62'%3E%3Cpolygon points='92.6,27.4 95.8,36.8 105.4,39.5 97.4,45.5 97.8,55.4 89.7,49.7 80.3,53.1 83.3,43.6 77.1,35.8 87.1,35.6' fill='%23b9a3dc' stroke='%23b9a3dc' stroke-width='5.2' stroke-linejoin='round'/%3E%3Cpolygon points='18.8,137.1 23.5,144.4 32.1,144.6 26.7,151.3 29.1,159.6 21.0,156.5 13.9,161.4 14.4,152.8 7.5,147.5 15.9,145.3' fill='%23f6d65a' stroke='%23f6d65a' stroke-width='4.5' stroke-linejoin='round'/%3E%3Cpolygon points='18.8,13.4 22.8,20.3 30.7,20.9 25.4,26.9 27.2,34.6 20.0,31.4 13.2,35.6 14.0,27.6 7.9,22.5 15.7,20.8' fill='%23f2adc0' stroke='%23f2adc0' stroke-width='4.2' stroke-linejoin='round'/%3E%3Cpolygon points='229.1,25.0 233.4,30.0 240.0,29.4 236.5,35.0 239.2,41.1 232.7,39.5 227.7,43.9 227.3,37.3 221.5,33.9 227.7,31.4' fill='%235aa04f' stroke='%235aa04f' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpolygon points='176.3,256.4 178.6,261.9 184.4,263.2 179.9,267.0 180.5,273.0 175.4,269.8 169.9,272.3 171.3,266.5 167.3,262.0 173.3,261.5' fill='%233f73d1' stroke='%233f73d1' stroke-width='3.1' stroke-linejoin='round'/%3E%3Cpolygon points='107.6,-15.0 112.1,-11.0 117.9,-12.5 115.6,-7.0 118.8,-2.0 112.8,-2.5 109.0,2.1 107.7,-3.7 102.1,-5.9 107.2,-9.0' fill='%23e9604a' stroke='%23e9604a' stroke-width='3.1' stroke-linejoin='round'/%3E%3Cpolygon points='107.6,265.0 112.1,269.0 117.9,267.5 115.6,273.0 118.8,278.0 112.8,277.5 109.0,282.1 107.7,276.3 102.1,274.1 107.2,271.0' fill='%23e9604a' stroke='%23e9604a' stroke-width='3.1' stroke-linejoin='round'/%3E%3Cpolygon points='237.9,73.5 241.6,77.3 246.9,76.4 244.4,81.1 246.8,85.8 241.6,84.9 237.9,88.7 237.1,83.4 232.4,81.1 237.1,78.7' fill='%238b6f5c' stroke='%238b6f5c' stroke-width='2.8' stroke-linejoin='round'/%3E%3Cpolygon points='35.2,78.7 36.1,83.9 41.0,86.1 36.3,88.6 35.7,93.9 31.9,90.2 26.7,91.3 29.0,86.5 26.3,81.9 31.6,82.6' fill='%23d94b3f' stroke='%23d94b3f' stroke-width='2.8' stroke-linejoin='round'/%3E%3Cpolygon points='51.4,155.9 53.0,160.3 57.5,161.5 53.8,164.3 54.0,169.0 50.2,166.3 45.8,168.0 47.2,163.5 44.3,159.9 48.9,159.8' fill='%238fd08f' stroke='%238fd08f' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpolygon points='101.7,146.9 105.1,150.0 109.6,148.9 107.8,153.1 110.2,157.1 105.6,156.6 102.6,160.2 101.6,155.6 97.3,153.8 101.3,151.5' fill='%23f39a4c' stroke='%23f39a4c' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpolygon points='17.6,51.7 18.8,55.5 22.6,56.7 19.4,59.0 19.4,63.0 16.2,60.6 12.4,61.9 13.7,58.1 11.3,54.9 15.3,55.0' fill='%2386c7e3' stroke='%2386c7e3' stroke-width='2.1' stroke-linejoin='round'/%3E%3Cpolygon points='120.2,82.0 121.7,85.7 125.6,86.5 122.5,89.1 122.9,93.1 119.5,91.0 115.8,92.5 116.8,88.7 114.2,85.7 118.1,85.4' fill='%23b9a3dc' stroke='%23b9a3dc' stroke-width='2.1' stroke-linejoin='round'/%3E%3Cpolygon points='221.1,189.9 223.6,193.0 227.6,192.6 225.4,196.0 226.9,199.7 223.1,198.6 220.1,201.2 219.8,197.3 216.5,195.2 220.2,193.7' fill='%23f6d65a' stroke='%23f6d65a' stroke-width='2.1' stroke-linejoin='round'/%3E%3Cpolygon points='162.4,142.3 162.9,145.6 165.8,147.1 162.8,148.6 162.3,151.8 160.0,149.4 156.8,149.9 158.3,147.0 156.8,144.1 160.1,144.7' fill='%23f2adc0' stroke='%23f2adc0' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpolygon points='206.3,76.1 206.4,79.4 209.2,81.1 206.1,82.3 205.3,85.5 203.2,82.9 199.9,83.1 201.8,80.4 200.5,77.3 203.7,78.2' fill='%235aa04f' stroke='%235aa04f' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpolygon points='34.2,112.2 34.9,115.4 38.0,116.6 35.2,118.4 35.0,121.7 32.5,119.5 29.3,120.4 30.6,117.3 28.8,114.5 32.1,114.8' fill='%233f73d1' stroke='%233f73d1' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpolygon points='13.0,178.3 14.4,184.2 19.9,186.4 14.8,189.4 14.5,195.4 9.9,191.5 4.2,193.0 6.5,187.5 3.3,182.4 9.2,183.0' fill='%23e9604a' stroke='%23e9604a' stroke-width='3.1' stroke-linejoin='round'/%3E%3Cpolygon points='159.3,238.2 162.0,242.0 166.7,241.9 163.9,245.7 165.4,250.1 161.0,248.6 157.3,251.4 157.3,246.7 153.5,244.1 158.0,242.7' fill='%238b6f5c' stroke='%238b6f5c' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M0,-3 C-3,-9 -12,-7 -12,0 C-12,6 -4,10 0,14 C4,10 12,6 12,0 C12,-7 3,-9 0,-3Z' transform='translate(186.9,162.6) rotate(3) scale(0.9)' fill='url(%23g)' stroke='%23e8e2d6' stroke-width='1'/%3E%3Cpath d='M0,-3 C-3,-9 -12,-7 -12,0 C-12,6 -4,10 0,14 C4,10 12,6 12,0 C12,-7 3,-9 0,-3Z' transform='translate(129.5,221.6) rotate(18) scale(0.75)' fill='url(%23g)' stroke='%23e8e2d6' stroke-width='1'/%3E%3Ccircle cx='132.7' cy='186.0' r='0.5' fill='%23222'/%3E%3Ccircle cx='204.7' cy='86.7' r='1' fill='%23222'/%3E%3Ccircle cx='278.1' cy='230.1' r='0.7' fill='%23222'/%3E%3Ccircle cx='200.7' cy='248.4' r='0.7' fill='%23222'/%3E%3Ccircle cx='6.3' cy='129.3' r='0.6' fill='%23222'/%3E%3Ccircle cx='171.1' cy='138.2' r='0.6' fill='%23222'/%3E%3Ccircle cx='215.1' cy='36.2' r='0.6' fill='%23222'/%3E%3Ccircle cx='111.4' cy='256.7' r='0.8' fill='%23222'/%3E%3Ccircle cx='22.6' cy='125.8' r='1' fill='%23222'/%3E%3Ccircle cx='77.8' cy='38.3' r='0.8' fill='%23222'/%3E%3Ccircle cx='241.9' cy='78.0' r='0.8' fill='%23222'/%3E%3Ccircle cx='276.2' cy='191.2' r='0.8' fill='%23222'/%3E%3Ccircle cx='268.2' cy='42.3' r='0.6' fill='%23222'/%3E%3Ccircle cx='42.4' cy='184.4' r='0.5' fill='%23222'/%3E%3Ccircle cx='135.8' cy='165.0' r='0.7' fill='%23222'/%3E%3Ccircle cx='78.9' cy='40.8' r='1' fill='%23222'/%3E%3Ccircle cx='103.4' cy='158.6' r='0.6' fill='%23222'/%3E%3Ccircle cx='193.3' cy='144.3' r='1' fill='%23222'/%3E%3Ccircle cx='183.4' cy='207.1' r='0.8' fill='%23222'/%3E%3Ccircle cx='251.9' cy='218.4' r='1.8' fill='%23222'/%3E%3Ccircle cx='190.6' cy='156.6' r='0.8' fill='%23222'/%3E%3Ccircle cx='111.7' cy='29.0' r='1.3' fill='%23222'/%3E%3Ccircle cx='112.1' cy='53.4' r='0.6' fill='%23222'/%3E%3Ccircle cx='123.4' cy='30.8' r='1' fill='%23222'/%3E%3Ccircle cx='14.7' cy='0.1' r='0.6' fill='%23222'/%3E%3Ccircle cx='150.3' cy='265.7' r='1' fill='%23222'/%3E%3Ccircle cx='7.1' cy='244.8' r='1' fill='%23222'/%3E%3Ccircle cx='105.3' cy='177.6' r='0.7' fill='%23222'/%3E%3Ccircle cx='168.6' cy='132.8' r='0.5' fill='%23222'/%3E%3Ccircle cx='237.7' cy='278.1' r='0.8' fill='%23222'/%3E%3Ccircle cx='134.5' cy='87.3' r='0.6' fill='%23222'/%3E%3Ccircle cx='28.6' cy='95.9' r='0.7' fill='%23222'/%3E%3Ccircle cx='134.0' cy='193.8' r='1' fill='%23222'/%3E%3Ccircle cx='6.5' cy='266.3' r='1' fill='%23222'/%3E%3Ccircle cx='101.3' cy='193.2' r='0.5' fill='%23222'/%3E%3Ccircle cx='212.3' cy='83.5' r='1.3' fill='%23222'/%3E%3Ccircle cx='241.7' cy='194.9' r='0.7' fill='%23222'/%3E%3Ccircle cx='145.2' cy='254.3' r='0.7' fill='%23222'/%3E%3Ccircle cx='216.1' cy='149.1' r='1.8' fill='%23222'/%3E%3Ccircle cx='140.8' cy='178.2' r='1' fill='%23222'/%3E%3Ccircle cx='227.2' cy='275.8' r='1.8' fill='%23222'/%3E%3Ccircle cx='54.6' cy='67.0' r='0.8' fill='%23222'/%3E%3Ccircle cx='207.2' cy='63.5' r='1' fill='%23222'/%3E%3Ccircle cx='138.0' cy='204.7' r='0.5' fill='%23222'/%3E%3Ccircle cx='221.2' cy='132.2' r='0.6' fill='%23222'/%3E%3Ccircle cx='193.9' cy='267.8' r='0.8' fill='%23222'/%3E%3Ccircle cx='226.4' cy='202.5' r='0.7' fill='%23222'/%3E%3Ccircle cx='267.4' cy='102.1' r='0.6' fill='%23222'/%3E%3Ccircle cx='28.6' cy='131.6' r='0.7' fill='%23222'/%3E%3Ccircle cx='57.2' cy='174.7' r='1' fill='%23222'/%3E%3Ccircle cx='235.3' cy='134.3' r='1.3' fill='%23222'/%3E%3Ccircle cx='96.3' cy='180.1' r='1.8' fill='%23222'/%3E%3Ccircle cx='185.0' cy='254.7' r='1.8' fill='%23222'/%3E%3Ccircle cx='199.2' cy='55.8' r='0.6' fill='%23222'/%3E%3Ccircle cx='121.5' cy='178.0' r='0.5' fill='%23222'/%3E%3Ccircle cx='224.2' cy='272.1' r='0.8' fill='%23222'/%3E%3Ccircle cx='129.7' cy='208.1' r='0.5' fill='%23222'/%3E%3Ccircle cx='202.9' cy='47.6' r='0.6' fill='%23222'/%3E%3Ccircle cx='7.7' cy='165.4' r='0.8' fill='%23222'/%3E%3Ccircle cx='225.8' cy='40.9' r='1.8' fill='%23222'/%3E%3Ccircle cx='166.8' cy='132.8' r='0.7' fill='%23222'/%3E%3Ccircle cx='43.7' cy='153.5' r='0.5' fill='%23222'/%3E%3Ccircle cx='4.0' cy='271.8' r='1.3' fill='%23222'/%3E%3Ccircle cx='28.8' cy='209.9' r='0.6' fill='%23222'/%3E%3Ccircle cx='121.5' cy='244.1' r='1.8' fill='%23222'/%3E%3Ccircle cx='244.7' cy='7.8' r='0.6' fill='%23222'/%3E%3Ccircle cx='82.0' cy='67.4' r='1' fill='%23222'/%3E%3Ccircle cx='91.3' cy='152.4' r='1.8' fill='%23222'/%3E%3Ccircle cx='36.7' cy='254.8' r='0.7' fill='%23222'/%3E%3Ccircle cx='251.4' cy='185.5' r='1.8' fill='%23222'/%3E%3C/g%3E%3C/svg%3E");background-size:280px 280px;background-attachment:fixed}
+.wrap{max-width:1320px}
+.hero{background:#f9dcc4;border:0;border-left:0;border-radius:28px;box-shadow:0 10px 26px -16px rgba(86,74,30,.45);padding:22px 24px;overflow:visible}
+.hero:after{display:none}
+.hero:before,.card:before,.pc:before,.kpi:after{content:"";position:absolute;top:-9px;left:50%;width:76px;height:18px;margin-left:-38px;border-radius:3px;transform:rotate(-2deg);background:repeating-linear-gradient(45deg,rgba(240,138,122,.55) 0 6px,rgba(255,255,255,.55) 6px 12px);z-index:2}
+.card:before{background:repeating-linear-gradient(45deg,rgba(232,193,74,.6) 0 6px,rgba(255,255,255,.55) 6px 12px)}
+.pc:before{background:rgba(255,255,255,.7);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.logo{background:#fffdf3;color:#2d2a20;border-radius:18px;box-shadow:0 4px 0 rgba(91,70,54,.15);font-weight:900}
+.pill{background:#fffdf3;color:#6b5f3a;border:2px solid #efd9c4;font-weight:800;letter-spacing:.2px;text-transform:none;font-size:12.5px}
+h1{color:#2d2a20;font-weight:900;font-size:clamp(24px,3vw,34px)}
+.chip{background:#fffdf3;border:0;border-radius:14px;font-weight:700;color:#2d2a20;box-shadow:0 2px 0 rgba(91,70,54,.08)}
+.chip.ok{background:#e8f3e5;color:#2f6b3c}.chip.warn{background:#fff3d9;color:#8a5a12}
+.btn{border-radius:14px;font-weight:800;font-family:Nunito,system-ui,sans-serif!important}
+.btn.p{background:#f0a63c;color:#3b2a10;box-shadow:0 4px 0 #cf8a2a}
+.btn.p:hover{transform:translateY(1px);box-shadow:0 3px 0 #cf8a2a}
+.btn.g{background:#fffdf3;color:#2d2a20;border:2px solid #e6dfbf;box-shadow:0 3px 0 #e6dfbf}
+.sec-h h2{color:#2d2a20;font-size:24px;font-weight:900}
+.sec-h small{color:#7b7561;font-weight:700;font-size:13px}
+select,input[type=search]{font:700 14px Nunito,system-ui,sans-serif;background:#fffdf3;border:2px solid #e6dfbf;border-radius:14px;color:#2d2a20;min-height:40px}
+select:focus,input:focus{outline:3px solid rgba(240,166,60,.35);border-color:#f0a63c}
+.kpis{gap:18px;margin-bottom:30px}
+.kpi{background:var(--pb);border:0;border-radius:22px;box-shadow:0 8px 18px -12px rgba(86,74,30,.5);transform:rotate(var(--rot,0deg));overflow:visible;padding:16px 16px 12px}
+.kpi:before{display:none}
+.kpi:after{background:rgba(255,255,255,.65);width:56px;margin-left:-28px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.ic{background:#fffdf3;color:#5b4636;box-shadow:0 3px 0 rgba(91,70,54,.12);border-radius:14px}
+.kv{color:#2d2a20;font-weight:900}
+.kl{color:#5c5440;font-weight:800;text-transform:none;font-size:12.5px;letter-spacing:0}
+.kpi .foot{border-top:2px dashed rgba(45,42,32,.14);color:#6e6650;font-weight:700}
+.bdg{font-weight:800}.up{background:#e8f3e5;color:#2f6b3c}.dn{background:#fbe0da;color:#a33a2a}.flat{background:#fffdf3;color:#6e6650}
+.card{background:#fffdf3;border:0;border-top:0;border-radius:24px;box-shadow:0 10px 24px -16px rgba(86,74,30,.45);overflow:visible;position:relative}
+.card .ch{background:none;border-bottom:2px dashed #ece6cc;padding:16px 18px 12px}
+.card .ch h3{color:#2d2a20;text-transform:none;font-size:17px;font-weight:900;letter-spacing:0}
+.card .ch .sq{background:var(--cc,#f0a63c);border-radius:5px;opacity:.75}
+.tw{border:0;border-radius:16px;background:#fffdf3}
+thead th{background:#f6f2dc;color:#6e6650;font-weight:800;text-transform:none;font-size:12px;letter-spacing:0}
+tbody td{border-top:1px dashed #ece6cc}
+tbody tr:hover{background:#fbf8ea}
+tfoot td{background:#fdf1d6;color:#7a4a0e;border-top:2px solid #f3dca6}
+tr.grp td,tr.svc td{background:#f9f6e6!important}
+#t-thang tbody td:first-child{background:#fffdf3}
+#t-up,#t-down{font-size:12.5px}#t-slm th:first-child,#t-slm td:first-child{position:sticky;left:0;z-index:1;background:#fffdf3;min-width:200px}#t-slm thead th:first-child{z-index:2;background:#f6f2dc}#t-slm tfoot td:first-child{background:#fdf1d6}#t-slm tr.grp td:first-child{background:#f8f3df}#t-up td,#t-down td,#t-up th,#t-down th{padding-left:6px;padding-right:6px}
+#t-svc-m th:nth-child(2),#t-svc-m td:nth-child(2){position:sticky;left:0;z-index:1;background:#fffdf3;min-width:190px}#t-svc-m td:nth-child(3){font-size:12px;white-space:nowrap}#t-svc-m thead th:nth-child(2){z-index:2;background:#f6f2dc}#t-svc-m tfoot td:nth-child(2){background:#fdf1d6}
+.tag{font-weight:800}.t-stop{background:#fbe0da;color:#a33a2a}.t-focus{background:#e8f3e5;color:#2f6b3c}.t-new{background:#e3d9f4;color:#5b3f9e}.t-warn{background:#fff3d9;color:#8a5a12}
+.pos{color:#2f6b3c}.neg{color:#a33a2a}
+.note{color:#7b7561;font-weight:700}
+.foot-note{color:#7b7561;font-weight:700}.foot-note b{color:#c4761a}
+.side{border:0}
+/* thẻ danh mục gói */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:24px;margin-top:22px;align-items:start}
+.pc{position:relative;background:var(--pb);border-radius:22px;padding:18px 16px 12px;box-shadow:0 8px 18px -12px rgba(86,74,30,.55)}
+.pc-h{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.pc-ic{width:44px;height:44px;flex:none;border-radius:14px;background:#fffdf3;display:grid;place-items:center;font-weight:900;font-size:20px;box-shadow:0 3px 0 rgba(91,70,54,.12)}
+.pc-h h3{margin:0;font-size:17px;font-weight:900;line-height:1.25}.pc-h small{font-size:12.5px;font-weight:800;color:#5c5440}
+.pc .tw{background:rgba(255,253,243,.85);border-radius:14px}
+.pt{font-size:13px}.pt thead th{background:transparent;border-bottom:2px dashed rgba(45,42,32,.15);position:static;cursor:default;padding:8px}
+.pt td{padding:7px 8px;font-weight:700}.pt tr.off td{color:#a8a08a}
+.pl{display:inline-block;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.p-ok{background:#d6ecd9;color:#2f6b3c}.p-run{background:#d8e5f7;color:#2c4f86}.p-stop{background:#fbe0da;color:#a33a2a}.p-pause{background:#fff3d9;color:#8a5a12}.p-new{background:#e3d9f4;color:#5b3f9e}.p-late{background:#fde4cf;color:#9a4b12}.p-mute{background:#efe9d3;color:#7b7561}
+.z{color:#c9c1a6}.mut{color:#7b7561;font-weight:700}
+tr.nt td{background:#fff8e6;font-size:12.5px;color:#5c5440;white-space:normal;line-height:1.5;padding:8px 12px 10px 28px}
+.empty{grid-column:1/-1;text-align:center;font-weight:800;color:#7b7561;padding:30px;background:#fffdf3;border-radius:22px}
+#t-td tr.svc td{font-size:14px}
+@media(prefers-reduced-motion:reduce){.kpi{transform:none}}
+.side-logo{background:#f0a63c;color:#3b2a10;box-shadow:0 3px 0 #cf8a2a}
+#t-td{font-size:12.5px}#t-td td,#t-td th{padding-left:6px;padding-right:6px}
+
+/* tách lớp khỏi nền */
+.card{background:#fffdf6;border:1.5px solid #d9cca6;box-shadow:0 3px 0 rgba(90,70,30,.10),0 14px 30px -6px rgba(40,28,8,.28)}
+.kpi{border:1.5px solid rgba(90,70,30,.22);box-shadow:0 3px 0 rgba(90,70,30,.12),0 12px 24px -6px rgba(40,28,8,.30)}
+nav.side,.side{border:1.5px solid #d9cca6;box-shadow:0 14px 30px -6px rgba(40,28,8,.28)}
+.hero,header.hero{border:1.5px solid rgba(90,70,30,.2);box-shadow:0 14px 30px -6px rgba(40,28,8,.28)}
+.sec-h{background:rgba(255,253,246,.92);border:1.5px solid #e2d6b4;border-radius:16px;padding:8px 14px;box-shadow:0 6px 14px -8px rgba(40,28,8,.3);width:fit-content;max-width:100%}
+.cv{background:#fffefa;border-radius:14px}
+
+#upd{position:fixed;right:22px;bottom:22px;z-index:99;max-width:340px;background:#fffdf6;border:1.5px solid #d9cca6;border-radius:20px;padding:16px 18px 14px;box-shadow:0 18px 40px -8px rgba(40,28,8,.4);transform:translateY(140%);transition:transform .35s ease}
+#upd.show{transform:none}
+#upd h4{margin:0 0 4px;font-size:16px;font-weight:900;color:#3b3426}
+#upd p{margin:0 0 12px;font-size:13px;color:#6b6350;line-height:1.45}
+#upd .row{display:flex;gap:8px;justify-content:flex-end}
+#upd:before{content:"";position:absolute;top:-9px;left:50%;width:70px;height:18px;margin-left:-35px;border-radius:3px;transform:rotate(-2deg);background:repeating-linear-gradient(45deg,rgba(233,196,106,.7) 0 6px,rgba(255,255,255,.6) 6px 12px)}
+@media(prefers-reduced-motion:reduce){#upd{transition:none}}
+</style>
+</head>
+<body>
+<nav class="side" aria-label="Menu">
+  <div class="side-brand"><span class="side-logo">DV</span><div><b>DVND</b><small>Nhóm dịch vụ Thu Hà</small></div></div>
+  <button class="nb on" data-p="tong-quan"><span class="ni" style="background:#d6ecd9"><svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#5b4636" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M4.5 15.5 16 5.5l11.5 10" fill="#f08a7a"/><path d="M8 14v12.5h16V14" fill="#fff8e6"/><rect x="13.5" y="18" width="5" height="8.5" rx="1" fill="#8ec5a4"/></g></svg></span>Tổng quan</button>
+  <i class="nh">Báo cáo</i>
+  <button class="nb" data-p="theo-thang"><span class="ni" style="background:#d8e5f7"><svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#5b4636" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="7" width="22" height="20" rx="3" fill="#fff8e6"/><rect x="5" y="7" width="22" height="6" rx="3" fill="#7fb0ec"/><rect x="9" y="17" width="4" height="3" rx=".8" fill="#f0a63c"/><rect x="15" y="17" width="4" height="3" rx=".8" fill="#cbd5e1"/><rect x="21" y="17" width="3" height="3" rx=".8" fill="#cbd5e1"/><rect x="9" y="22" width="4" height="3" rx=".8" fill="#cbd5e1"/></g></svg></span>Doanh thu theo tháng</button>
+  <button class="nb" data-p="nhom-dich-vu"><span class="ni" style="background:#cfeee9"><svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#5b4636" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><circle cx="16" cy="16" r="11" fill="#fff8e6"/><path d="M16 16V5a11 11 0 0 1 11 11z" fill="#8ec5a4"/><path d="M16 16h11a11 11 0 0 1-17.8 8.6z" fill="#f0a63c"/></g></svg></span>Nhóm dịch vụ</button>
+  <button class="nb" data-p="san-luong"><span class="ni" style="background:#e3d9f4"><svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#5b4636" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="17" width="5" height="10" rx="1.5" fill="#c4b5fd"/><rect x="13.5" y="11" width="5" height="16" rx="1.5" fill="#8b5cf6"/><rect x="21" y="6" width="5" height="21" rx="1.5" fill="#f08a7a"/></g></svg></span>Sản lượng</button>
+  <hr>
+  <button class="nb" data-p="trong-tam"><span class="ni" style="background:#d6ecd9"><svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#5b4636" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M16 4l3.5 7.2 7.9 1.1-5.7 5.6 1.4 7.9L16 22l-7.1 3.8 1.4-7.9-5.7-5.6 7.9-1.1z" fill="#f8d06a"/></g></svg></span>Dịch vụ trọng tâm</button>
+  <button class="nb" data-p="bien-dong"><span class="ni" style="background:#f7d6df"><svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#5b4636" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 22l7-7 5 5 9-10" fill="none" stroke-width="2.2"/><path d="M20 10h5v5" fill="none" stroke-width="2.2"/><circle cx="25" cy="25" r="3" fill="#f08a7a"/></g></svg></span>Biến động &amp; cảnh báo</button>
+  <i class="nh">Danh mục</i>
+  <button class="nb" data-p="danh-muc-goi"><span class="ni" style="background:#f8edb5"><svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#5b4636" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M16 4 27 9.5v13L16 28 5 22.5v-13z" fill="#f8d06a"/><path d="M5 9.5 16 15l11-5.5M16 15v13" fill="none"/><path d="M16 15 27 9.5v13L16 28z" fill="#f0a63c"/></g></svg></span>Danh mục gói</button>
+  <button class="nb" data-p="theo-doi"><span class="ni" style="background:#f9dcc4"><svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#5b4636" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M7 26V6" fill="none"/><path d="M7 7h15l-3 4.5 3 4.5H7z" fill="#f08a7a"/><circle cx="7" cy="26" r="2" fill="#fff8e6"/></g></svg></span>Theo dõi triển khai</button>
+  <button class="nb" data-p="dich-vu"><span class="ni" style="background:#f7d6df"><svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#5b4636" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="5" width="20" height="23" rx="3" fill="#fff8e6"/><rect x="10" y="10" width="12" height="2.4" rx="1.2" fill="#7fb0ec"/><rect x="10" y="15" width="12" height="2.4" rx="1.2" fill="#cbd5e1"/><rect x="10" y="20" width="8" height="2.4" rx="1.2" fill="#cbd5e1"/></g></svg></span>Danh sách dịch vụ</button>
+  <div class="side-user"><span class="side-av">TH</span><div><b>Trần Thu Hà</b><small id="side-sub">—</small></div></div>
+</nav>
+<div class="wrap" id="app">
+  <header class="hero" id="top">
+    <div class="hrow">
+      <div class="logo">DVND</div>
+      <div class="ttl">
+        <span class="pill">Dashboard · Báo cáo doanh thu &amp; sản lượng</span>
+        <h1>Nhóm dịch vụ – Trần Thu Hà</h1>
+      </div>
+      <div class="btns">
+        <button class="btn p" id="b-jpg">🖼 Xuất ảnh JPG</button>
+        <button class="btn g" id="b-rld">⟳ Tải lại</button>
+        <button class="btn p" id="b-pdf">⬇ Xuất PDF</button>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="chip">👤 Trần Thu Hà</span>
+      <span class="chip">📅 Kỳ: <b id="m-ky">—</b></span>
+      <span class="chip">🏷 <span id="m-sodv">—</span> dịch vụ · <span id="m-sonhom">—</span> nhóm</span>
+      <span class="chip" id="m-sync"><span class="dot"></span><span id="m-sync-t">—</span></span>
+      <span class="chip ctrl" style="margin-left:0">Tháng xem
+        <select id="sel-thang"></select>
+      </span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab on" data-go="s-tq"><span class="dot" style="color:#2563eb"></span>Tổng quan</button>
+    <button class="tab" data-go="s-dt"><span class="dot" style="color:#f97316"></span>Doanh thu</button>
+    <button class="tab" data-go="s-thang"><span class="dot" style="color:#0ea5e9"></span>Theo tháng</button>
+    <button class="tab" data-go="s-nhom"><span class="dot" style="color:#14b8a6"></span>Nhóm dịch vụ</button>
+    <button class="tab" data-go="s-sl"><span class="dot" style="color:#8b5cf6"></span>Sản lượng</button>
+    <button class="tab" data-go="s-ct"><span class="dot" style="color:#ec4899"></span>Chi tiết</button>
+  </nav>
+
+  <section id="s-tq">
+    <div class="sec-h"><h2>Sản lượng &amp; doanh thu</h2><small id="tq-range">—</small></div>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section id="s-dt">
+    <div class="sec-h"><h2>Biểu đồ doanh thu</h2><small>Đơn vị: triệu đồng</small></div>
+    <div class="grid2">
+      <div class="card" style="--cc:#2563eb"><div class="ch"><span class="sq"></span><h3>Doanh thu theo tháng năm 2026</h3></div><div class="cb"><div class="cv"><canvas id="c-thang"></canvas></div></div></div>
+      <div class="card" style="--cc:#f97316"><div class="ch"><span class="sq"></span><h3>DTKH 2026 so với 2025</h3></div><div class="cb"><div class="cv"><canvas id="c-yoy"></canvas></div></div></div>
+    </div>
+  </section>
+
+  <section id="s-thang">
+    <div class="sec-h"><h2>Doanh thu từng tháng</h2><small>Đơn vị: triệu đồng · bấm tên nhóm để xem từng dịch vụ</small>
+      <div class="ctrl">
+        <select id="mt-ct"><option value="dt">DTKH</option><option value="scn">DT SCN</option></select>
+        <select id="mt-nam"><option value="2026">Năm 2026</option><option value="2025">Năm 2025</option></select>
+        <button class="btn g" id="mt-mo">Mở rộng tất cả</button>
+      </div>
+    </div>
+    <div class="card" style="--cc:#0ea5e9"><div class="ch"><span class="sq"></span><h3 id="mt-h">Bảng doanh thu theo tháng</h3></div>
+      <div class="cb"><div class="tw" style="max-height:640px"><table id="t-thang"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+      <p class="note">Cột cuối so sánh tổng năm đang xem với cùng các tháng năm trước.</p></div></div>
+    <div class="card" style="--cc:#6cc4b8;margin-top:18px"><div class="ch"><span class="sq"></span><h3 id="ms-h">Doanh thu từng dịch vụ theo tháng</h3>
+      <div class="ctrl" style="margin-left:auto"><select id="ms-n" style="width:auto;max-width:200px"><option value="">Tất cả nhóm</option></select>
+      <input id="ms-q" placeholder="Tìm dịch vụ…" style="padding:6px 10px;border-radius:10px;border:1px solid #e3dcbd;font:inherit">
+      <label style="font-size:12.5px;white-space:nowrap"><input type="checkbox" id="ms-0"> Hiện dịch vụ chưa có DT</label></div></div>
+      <div class="cb"><div class="tw" style="max-height:680px"><table id="t-svc-m"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+      <p class="note">Sắp xếp theo tổng doanh thu giảm dần. Dùng chung lựa chọn DTKH/SCN và năm ở trên. Đơn vị: triệu đồng.</p></div></div>
+  </section>
+
+  <section id="s-nhom">
+    <div class="sec-h"><h2>Theo nhóm dịch vụ</h2><small>Nhóm = Lĩnh vực; dịch vụ chưa gán lĩnh vực xếp theo Mô hình</small></div>
+    <div class="grid2">
+      <div class="card" style="--cc:#14b8a6"><div class="ch"><span class="sq"></span><h3>Cơ cấu DTKH lũy kế theo nhóm</h3></div><div class="cb"><div class="cv"><canvas id="c-donut"></canvas></div></div></div>
+      <div class="card" style="--cc:#8b5cf6"><div class="ch"><span class="sq"></span><h3>DTKH theo nhóm từng tháng 2026</h3></div><div class="cb"><div class="cv"><canvas id="c-stack"></canvas></div></div></div>
+    </div>
+    <div class="card" style="--cc:#2563eb;margin-top:14px"><div class="ch"><span class="sq"></span><h3>Bảng tổng hợp theo nhóm</h3></div>
+      <div class="cb"><div class="tw"><table id="t-nhom"><thead></thead><tbody></tbody><tfoot></tfoot></table></div></div></div>
+  </section>
+
+  <section id="s-sl">
+    <div class="sec-h"><h2>Sản lượng gói bundle</h2><small id="sl-sub">Thuê bao mua gói (TB_MUAGOI) · chỉ các dịch vụ bán qua gói bundle</small></div>
+    <div class="kpis" id="sl-kpi"></div>
+    <div class="grid2">
+      <div class="card" style="--cc:#8b5cf6"><div class="ch"><span class="sq"></span><h3>Thuê bao mua gói theo tháng</h3></div><div class="cb"><div class="cv"><canvas id="c-sl"></canvas></div></div></div>
+      <div class="card" style="--cc:#ec4899"><div class="ch"><span class="sq"></span><h3 id="h-topsl">Top dịch vụ theo thuê bao</h3></div><div class="cb"><div class="cv"><canvas id="c-topsl"></canvas></div></div></div>
+    </div>
+    <div class="grid2" style="margin-top:18px">
+      <div class="card" style="--cc:#6cc4b8"><div class="ch"><span class="sq"></span><h3>Thuê bao phát triển mới (PTM) theo tháng</h3></div><div class="cb"><div class="cv"><canvas id="c-ptm"></canvas></div></div></div>
+      <div class="card" style="--cc:#f0a63c"><div class="ch"><span class="sq"></span><h3>Doanh thu gói bundle và doanh thu/thuê bao</h3></div><div class="cb"><div class="cv"><canvas id="c-sldt"></canvas></div></div></div>
+    </div>
+    <div class="card" style="--cc:#b49be0;margin-top:18px"><div class="ch"><span class="sq"></span><h3 id="slm-h">Sản lượng từng dịch vụ theo tháng</h3>
+      <div class="ctrl" style="margin-left:auto"><select id="slm-k" style="width:auto"><option value="tb">Thuê bao mua gói</option><option value="goi">Lượt mua gói</option><option value="ptm">TB phát triển mới</option><option value="dt">Doanh thu bundle (triệu)</option></select>
+      <select id="slm-y" style="width:auto"><option value="2026">Năm 2026</option><option value="2025">Năm 2025</option></select></div></div>
+      <div class="cb"><div class="tw" style="max-height:640px"><table id="t-slm"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+      <p class="note">Bấm tên dịch vụ để xem từng gói. Cột "±% tháng" so tháng cuối với tháng trước đó.</p></div></div>
+    <div class="card" style="--cc:#f08a7a;margin-top:18px"><div class="ch"><span class="sq"></span><h3 id="slg-h">Top gói bán chạy</h3></div>
+      <div class="cb"><div class="tw" style="max-height:560px"><table id="t-slg"><thead></thead><tbody></tbody></table></div></div></div>
+  </section>
+
+  <section id="s-tt">
+    <div class="sec-h"><h2>Dịch vụ trọng tâm</h2><small id="tt-sub">Các dịch vụ được đánh giá "Trọng tâm" trong bảng doanh thu</small></div>
+    <div class="kpis" id="tt-kpi"></div>
+    <div class="grid2">
+      <div class="card" style="--cc:#8ec5a4"><div class="ch"><span class="sq"></span><h3>DTKH từng tháng 2026 (triệu đồng)</h3></div><div class="cb"><div class="cv"><canvas id="c-tt"></canvas></div></div></div>
+      <div class="card" style="--cc:#f0a63c"><div class="ch"><span class="sq"></span><h3>Lũy kế 2026 so với cùng kỳ (triệu đồng)</h3></div><div class="cb"><div class="cv"><canvas id="c-tt2"></canvas></div></div></div>
+    </div>
+    <div class="card" style="--cc:#6cc4b8;margin-top:18px"><div class="ch"><span class="sq"></span><h3>Bảng dịch vụ trọng tâm</h3></div>
+      <div class="cb"><div class="tw"><table id="t-tt"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+      <p class="note">Doanh thu đơn vị triệu đồng. Thuê bao và số gói lấy từ BUNDLE RAW; trạng thái triển khai lấy từ bảng theo dõi (PM VNP Thu Hà).</p></div></div>
+  </section>
+
+  <section id="s-bd">
+    <div class="sec-h"><h2>Biến động &amp; cảnh báo</h2><small id="bd-sub"></small></div>
+    <div class="kpis" id="bd-kpi"></div>
+    <div class="grid2">
+      <div class="card" style="--cc:#8ec5a4"><div class="ch"><span class="sq"></span><h3 id="bd-h1">Tăng mạnh nhất</h3></div><div class="cb"><div class="tw"><table id="t-up"><thead></thead><tbody></tbody></table></div></div></div>
+      <div class="card" style="--cc:#f08a7a"><div class="ch"><span class="sq"></span><h3 id="bd-h2">Giảm mạnh nhất</h3></div><div class="cb"><div class="tw"><table id="t-down"><thead></thead><tbody></tbody></table></div></div></div>
+    </div>
+    <div class="card" style="--cc:#e8c14a;margin-top:18px"><div class="ch"><span class="sq"></span><h3>Dịch vụ cần chú ý</h3></div>
+      <div class="cb"><div class="tw" style="max-height:560px"><table id="t-warn"><thead></thead><tbody></tbody></table></div>
+      <p class="note">Giảm liên tục: doanh thu giảm 3 tháng liền. Mất doanh thu: tháng trước có, tháng này bằng 0. Giảm sâu: giảm trên 30% so với tháng trước (doanh thu tháng trước từ 20 triệu). Mới có doanh thu: tháng này có, tháng trước bằng 0.</p></div></div>
+    <div class="card" style="--cc:#b49be0;margin-top:18px"><div class="ch"><span class="sq"></span><h3>Mức độ tập trung doanh thu</h3></div>
+      <div class="cb"><div class="cv" style="height:300px"><canvas id="c-pareto"></canvas></div><p class="note" id="bd-pareto"></p></div></div>
+  </section>
+
+  <section id="s-goi">
+    <div class="sec-h"><h2>Danh mục gói theo dịch vụ</h2><small>Mỗi dịch vụ một bảng, liệt kê đủ các gói đang bán và đang triển khai</small>
+      <div class="ctrl">
+        <select id="gp-m" aria-label="Tháng"></select>
+        <select id="gp-n" aria-label="Nhóm"><option value="">Tất cả nhóm</option></select>
+        <select id="gp-st" aria-label="Trạng thái"><option value="">Mọi trạng thái</option><option>Đang bán</option><option>Mới mở</option><option>Ngừng</option><option>Đang triển khai</option><option>Đã khai trương</option><option>Dừng triển khai</option></select>
+        <input type="search" id="gp-q" placeholder="Tìm dịch vụ hoặc mã gói…">
+      </div>
+    </div>
+    <div class="kpis" id="gp-kpi"></div>
+    <div class="pgrid" id="gp-grid"></div>
+    <p class="note">Số bán hàng lấy từ tab BUNDLE RAW (bảng Doanh thu 2026); trạng thái triển khai và ngày khai trương lấy từ bảng Theo dõi tiến độ triển khai DVSCN (tab 2026 T12, PM VNP là Thu Hà). Ngừng = không phát sinh 3 tháng liền; Mới mở = phát sinh lần đầu trong 2 tháng gần nhất.</p>
+  </section>
+
+  <section id="s-td">
+    <div class="sec-h"><h2>Theo dõi triển khai gói</h2><small id="td-src">Bảng Theo dõi tiến độ triển khai DVSCN · PM VNP: Thu Hà</small>
+      <div class="ctrl">
+        <select id="td-st" aria-label="Trạng thái"><option value="">Mọi trạng thái</option><option>Đã khai trương</option><option>Đang triển khai</option><option>Dừng triển khai</option><option>Tạm dừng triển khai</option></select>
+        <input type="search" id="td-q" placeholder="Tìm dịch vụ hoặc mã gói…">
+      </div>
+    </div>
+    <div class="kpis" id="td-kpi"></div>
+    <div class="card" style="margin-top:16px"><div class="ch"><span class="sq"></span><h3>Tiến độ từng gói</h3></div>
+      <div class="cb"><div class="tw" style="max-height:720px"><table id="t-td"><thead></thead><tbody></tbody></table></div></div></div>
+  </section>
+
+  <section id="s-ct">
+    <div class="sec-h"><h2>Chi tiết theo dịch vụ</h2>
+      <div class="ctrl">
+        <select id="f-nhom"><option value="">Tất cả nhóm</option></select>
+        <select id="f-tt"><option value="">Mọi tình trạng</option><option value="on">Đang có doanh thu</option><option value="stop">Dừng</option></select>
+        <input type="search" id="f-q" placeholder="Tìm dịch vụ…">
+      </div>
+    </div>
+    <div class="card" style="--cc:#ec4899"><div class="ch"><span class="sq"></span><h3>Top 10 dịch vụ theo DTKH lũy kế</h3></div><div class="cb"><div class="cv" style="height:320px"><canvas id="c-top"></canvas></div></div></div>
+    <div class="card" style="--cc:#2563eb;margin-top:14px"><div class="ch"><span class="sq"></span><h3>Danh sách dịch vụ</h3></div>
+      <div class="cb"><div class="tw" style="max-height:560px"><table id="t-dv"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+      <p class="note">Bấm tiêu đề cột để sắp xếp. Lũy kế = từ tháng 01 đến tháng đang xem; cùng kỳ = cùng các tháng năm 2025.</p></div></div>
+  </section>
+
+  <p class="foot-note">Nguồn: bảng tính “Doanh thu 2026” (tab (1) DTKH, (2) SCN, BUNDLE RAW) · Made by <b>cusuhao</b></p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SNAP = /*__DATA__*/null;
+const BUILD = /*__BUILD__*/'dev';
+const SHEET = '18rzRCtyS_HgZ9ZG_qP4XaXraASW4tETascTIUe1QOJU';
+const GID = {dtkh: 30837343, scn: 1551444338};
+const PALETTE = ['#2f6fd6','#e07b10','#14967f','#7b4fd0','#d9442e','#c9970a','#3e8f4c','#7a5c46','#1c93c7'];
+const PASTELS = ['#d8e5f7','#f9dcc4','#cfeee9','#c3b0ec','#f7d6df','#f8edb5','#d6ecd9','#efe3cf','#d5ecf7'];
+let DATA = JSON.parse(JSON.stringify(SNAP)), SYNC = {live:false, at:null};
+const S = {m: null, sort: {k:'ytd', d:-1}};
+const charts = {};
+
+// ---------- Định dạng ----------
+const nf0 = new Intl.NumberFormat('vi-VN',{maximumFractionDigits:0});
+const nf1 = new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1, minimumFractionDigits:1});
+const money = (x) => { const a=Math.abs(x); if(a>=1e9) return nf1.format(x/1e9)+' tỷ'; if(a>=1e6) return nf0.format(x/1e6)+' triệu'; return nf0.format(x); };
+const trieu = (x) => x/1e6;
+const pct = (x) => x==null||!isFinite(x) ? '—' : (x>0?'+':'')+nf1.format(x*100)+'%';
+const cls = (x) => x==null||!isFinite(x)||Math.abs(x)<0.0005 ? 'flat' : x>0 ? 'up' : 'dn';
+const esc = (s) => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mLabel = (i) => DATA.months[i];
+const sum = (a, from, to) => { let s=0; for(let i=from;i<=to;i++) s+=a[i]||0; return s; };
+const toast = (t) => { const e=document.getElementById('toast'); e.textContent=t; e.classList.add('on'); setTimeout(()=>e.classList.remove('on'),2500); };
+
+// ---------- Đồng bộ trực tiếp (nếu bảng được chia sẻ công khai) ----------
+function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!='\r')f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
+function vnNum(s){s=String(s??'').trim();if(!s||s=='-')return 0;const neg=/^\(.*\)$/.test(s)||s.startsWith('-');s=s.replace(/[()\s-]/g,'');if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');else s=s.replace(/,/g,'');const x=Number(s);return isNaN(x)?0:(neg?-x:x)}
+async function fetchTab(gid){
+  const url=`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=out:csv&headers=0&gid=${gid}&_=${Date.now()}`;
+  const r=await fetch(url); if(!r.ok) throw new Error('HTTP '+r.status);
+  const ct=r.headers.get('content-type')||''; if(!ct.includes('csv')) throw new Error('Bảng chưa chia sẻ công khai');
+  const rows=parseCSV(await r.text()); const h=rows[0].map(x=>x.trim());
+  const mi=[]; for(let y=2025;y<=2026;y++) for(let m=1;m<=12;m++){const k=String(m).padStart(2,'0')+'/'+y; mi.push(h.indexOf(k));}
+  if(mi.some(i=>i<0)) throw new Error('Không thấy cột tháng');
+  const out={}; let moc=null;
+  for(const r of rows.slice(1)){ if((r[6]||'').trim()=='Update'){moc=(r[7]||'').trim();continue} if(!r[1]) continue; out[r[1].trim()]={r, v:mi.map(i=>Math.round(vnNum(r[i])))}; }
+  return {out, moc};
+}
+async function syncLive(){
+  setSync('Đang đồng bộ…','');
+  try{
+    const [a,b]=await Promise.all([fetchTab(GID.dtkh),fetchTab(GID.scn)]);
+    const svc=[];
+    for(const [ma,o] of Object.entries(a.out)){
+      const r=o.r; if(!/Thu Hà/.test(r[6]||'')||!(r[0]||'').trim()) continue;
+      svc.push({ma,ten:r[0].trim(),nhom:(r[4]||'').trim()||(r[2]||'').trim(),mo_hinh:(r[2]||'').trim(),mang:(r[3]||'').trim(),kt:(r[5]||'').trim(),ns:(r[6]||'').trim(),tt:(r[7]||'').trim(),xl:(r[8]||'').trim(),dt:o.v,scn:(b.out[ma]||{v:new Array(24).fill(0)}).v});
+    }
+    if(!svc.length) throw new Error('Không có dòng nào của Thu Hà');
+    DATA={...DATA, svc, moc:a.moc||DATA.moc}; SYNC={live:true, at:new Date()}; S.m=null; render();
+    setSync('Đồng bộ dữ liệu nguồn · '+SYNC.at.toLocaleTimeString('vi-VN'),'ok');
+  }catch(e){
+    setSync('Dữ liệu chốt ngày '+DATA.moc+' (chưa đồng bộ trực tiếp)','warn');
+    console.info('Không đồng bộ trực tiếp:', e.message);
+  }
+}
+function setSync(t,c){const e=document.getElementById('m-sync');e.className='chip '+c;document.getElementById('m-sync-t').textContent=t}
+
+// ---------- Tính toán ----------
+function latestIdx(){ for(let i=23;i>=12;i--) if(DATA.svc.some(s=>s.dt[i])) return i; return 12; }
+function calc(){
+  const L=S.m, y0=12, P=L-12; // L: tháng xem (index 12..23), P: cùng kỳ 2025
+  const groups=new Map();
+  const svc=DATA.svc.map(s=>{
+    const ytd=sum(s.dt,y0,L), py=sum(s.dt,0,P), scn=sum(s.scn,y0,L), spy=sum(s.scn,0,P);
+    const t=s.dt[L]||0, tp=s.dt[L-1]||0;
+    const o={...s, ytd, py, yoy: py? ytd/py-1 : null, scnY:scn, scnPy:spy, t, tp, mom: tp? t/tp-1 : null, stop:/dừng/i.test(s.tt)};
+    const g=groups.get(s.nhom)||{nhom:s.nhom,n:0,on:0,ytd:0,py:0,scn:0,spy:0,t:0,tp:0,m:new Array(24).fill(0)};
+    g.n++; if(t>0) g.on++; g.ytd+=ytd; g.py+=py; g.scn+=scn; g.spy+=spy; g.t+=t; g.tp+=tp; s.dt.forEach((v,i)=>g.m[i]+=v);
+    groups.set(s.nhom,g); return o;
+  });
+  const G=[...groups.values()].sort((a,b)=>b.ytd-a.ytd);
+  const tot=G.reduce((a,g)=>({ytd:a.ytd+g.ytd,py:a.py+g.py,scn:a.scn+g.scn,spy:a.spy+g.spy,t:a.t+g.t,tp:a.tp+g.tp}),{ytd:0,py:0,scn:0,spy:0,t:0,tp:0});
+  const mon=new Array(24).fill(0), monS=new Array(24).fill(0); DATA.svc.forEach(s=>{s.dt.forEach((v,i)=>mon[i]+=v); s.scn.forEach((v,i)=>monS[i]+=v)});
+  // sản lượng bundle
+  const tb=new Array(24).fill(0), goi=new Array(24).fill(0), ptm=new Array(24).fill(0);
+  Object.values(DATA.sl).forEach(x=>{for(let i=0;i<24;i++){tb[i]+=x.tb[i];goi[i]+=x.goi[i];ptm[i]+=x.ptm[i]}});
+  let slL=L; while(slL>0 && !tb[slL]) slL--;
+  const colorOf={},pastelOf={}; [...new Set([...G.map(g=>g.nhom),...(DATA.td||[]).map(r=>r.lv)])].filter(Boolean).sort((a,b)=>a.localeCompare(b,'vi')).forEach((n,i)=>{colorOf[n]=PALETTE[i%PALETTE.length];pastelOf[n]=PASTELS[i%PASTELS.length]});
+  return {L,svc,G,tot,mon,monS,tb,goi,ptm,slL,colorOf,pastelOf};
+}
+
+// ---------- Vẽ ----------
+const ICONS={
+ money:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>',
+ share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>',
+ cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>',
+ box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>',
+ pkg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/><path d="m7.5 5.5 9 5"/></svg>',
+ star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
+ grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>'};
+const KPB={'#3b82f6':'#d8e5f7','#10b981':'#d6ecd9','#8b5cf6':'#c3b0ec','#f97316':'#f9dcc4','#ec4899':'#f7d6df','#f59e0b':'#f8edb5'};
+let kpiN=0;
+function kpi(c1,c2,icon,val,label,foot,badge,spark){
+  return `<div class="kpi" style="--pb:${KPB[c1]||'#efe3cf'};--rot:${[-0.6,0.5,-0.3,0.7,-0.5][(kpiN++)%5]}deg"><div class="top"><div class="ic">${ICONS[icon]}</div><div><div class="kv">${val}</div><div class="kl">${label}</div></div>${spark?`<svg class="spark" viewBox="0 0 90 36">${spark}</svg>`:''}</div><div class="foot"><span>${foot}</span>${badge||''}</div></div>`;
+}
+function sparkPath(arr,color){const v=arr.filter((x,i)=>i>=12&&i<=S.m);if(v.length<2)return'';const mx=Math.max(...v),mn=Math.min(...v),r=mx-mn||1;const pts=v.map((x,i)=>[i*(86/(v.length-1))+2,32-(x-mn)/r*28]);return `<polyline fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" points="${pts.map(p=>p.join(',')).join(' ')}"/><circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="3" fill="${color}"/>`}
+const badge=(x,txt)=>`<span class="bdg ${cls(x)}">${x>0?'▲':x<0?'▼':''} ${txt??pct(x)}</span>`;
+
+function renderKPI(c){
+  const {L,tot,mon,monS,tb,slL}=c; const ml=mLabel(L), prev=mLabel(L-1);
+  const on=c.svc.filter(s=>s.t>0).length;
+  document.getElementById('tq-range').textContent=`Tháng 01/2026 – ${ml} · so với cùng kỳ 2025`;
+  const tbp=tb[slL-1]||0, tbm=tbp? tb[slL]/tbp-1 : null;
+  document.getElementById('kpis').innerHTML=[
+    kpi('#3b82f6','#1d4ed8','money',money(tot.ytd),'DTKH lũy kế 2026',`Cùng kỳ 2025: ${money(tot.py)}`,badge(tot.py?tot.ytd/tot.py-1:null),sparkPath(mon,'#5b4636')),
+    kpi('#10b981','#047857','share',money(tot.scn),'Doanh thu SCN lũy kế',`Cùng kỳ 2025: ${money(tot.spy)}`,badge(tot.spy?tot.scn/tot.spy-1:null),sparkPath(monS,'#5b4636')),
+    kpi('#8b5cf6','#6d28d9','cal',money(tot.t),`DTKH tháng ${ml}`,`So với ${prev}: ${money(tot.tp)}`,badge(tot.tp?tot.t/tot.tp-1:null)),
+    kpi('#f97316','#c2410c','box',nf0.format(tb[slL]),`TB mua gói bundle ${mLabel(slL)}`,`Lượt mua gói: ${nf0.format(c.goi[slL])}`,badge(tbm)),
+    kpi('#ec4899','#be185d','grid',`${on}<span style="font-size:15px;color:#94a3b8">/${c.svc.length}</span>`,'Dịch vụ có doanh thu',`${c.G.length} nhóm dịch vụ`,`<span class="bdg flat">${nf0.format(on/c.svc.length*100)}%</span>`)
+  ].join('');
+}
+
+Chart.defaults.font.family="Nunito,'Be Vietnam Pro',system-ui,sans-serif"; Chart.defaults.font.size=12; Chart.defaults.font.weight=700; Chart.defaults.color='#4f4836';
+Chart.defaults.plugins.tooltip.backgroundColor='#3b3426'; Chart.defaults.plugins.tooltip.padding=10; Chart.defaults.plugins.tooltip.cornerRadius=8;
+Chart.defaults.plugins.legend.labels.usePointStyle=true; Chart.defaults.plugins.legend.labels.boxWidth=8;
+function mk(id,cfg){ if(charts[id]) charts[id].destroy(); charts[id]=new Chart(document.getElementById(id),cfg); }
+const tipMoney={callbacks:{label:(ctx)=>` ${ctx.dataset.label?ctx.dataset.label+': ':''}${money(ctx.raw*1e6)}`}};
+const yTr={grid:{color:'#e2d9bb'},ticks:{callback:v=>nf0.format(v)}};
+
+function renderCharts(c){
+  const {L,mon,monS,G,colorOf}=c; const idx=[...Array(L-11).keys()].map(i=>i+12);
+  const lbl=idx.map(i=>'T'+(i-11));
+  mk('c-thang',{type:'bar',data:{labels:lbl,datasets:[
+    {label:'DTKH',data:idx.map(i=>trieu(mon[i])),backgroundColor:'#2f6fd6',borderRadius:8,maxBarThickness:26},
+    {label:'DT SCN',data:idx.map(i=>trieu(monS[i])),backgroundColor:'#3e8f4c',borderRadius:8,maxBarThickness:26}]},
+    options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:tipMoney},scales:{x:{grid:{display:false}},y:yTr}}});
+  mk('c-yoy',{type:'line',data:{labels:[...Array(12).keys()].map(i=>'T'+(i+1)),datasets:[
+    {label:'2025',data:mon.slice(0,12).map(trieu),borderColor:'#8f856a',backgroundColor:'#8f856a',borderDash:[5,4],tension:0,pointRadius:3},
+    {label:'2026',data:mon.slice(12,L+1).map(trieu),borderColor:'#e07b10',backgroundColor:'rgba(240,166,60,.15)',fill:true,tension:0,pointRadius:4,borderWidth:2.5}]},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom'},tooltip:tipMoney},scales:{x:{grid:{display:false}},y:yTr}}});
+  mk('c-donut',{type:'doughnut',data:{labels:G.map(g=>g.nhom),datasets:[{data:G.map(g=>trieu(g.ytd)),backgroundColor:G.map(g=>colorOf[g.nhom]),borderColor:'#fff',borderWidth:2}]},
+    options:{maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'right'},tooltip:{callbacks:{label:(ctx)=>{const t=ctx.dataset.data.reduce((a,b)=>a+b,0);return ` ${ctx.label}: ${money(ctx.raw*1e6)} (${nf1.format(ctx.raw/t*100)}%)`}}}}}});
+  mk('c-stack',{type:'bar',data:{labels:lbl,datasets:[...G].sort((a,b)=>a.nhom.localeCompare(b.nhom,'vi')).map(g=>({label:g.nhom,data:idx.map(i=>trieu(g.m[i])),backgroundColor:colorOf[g.nhom],borderColor:'#fff',borderWidth:{top:2},maxBarThickness:34}))},
+    options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{...tipMoney,mode:'index'}},scales:{x:{stacked:true,grid:{display:false}},y:{...yTr,stacked:true}}}});
+  // sản lượng
+  const slIdx=[...Array(c.slL+1).keys()].filter(i=>c.tb[i]>0||i>=12);
+  mk('c-sl',{type:'bar',data:{labels:slIdx.map(i=>mLabel(i).replace('/20','/')),datasets:[
+    {label:'Thuê bao mua gói',data:slIdx.map(i=>c.tb[i]),backgroundColor:slIdx.map(i=>i>=12?'#7b4fd0':'#c3b0ec'),borderRadius:6,maxBarThickness:24}]},
+    options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:(ctx)=>` ${ctx.dataset.label}: ${nf0.format(ctx.raw)}`}}},scales:{x:{grid:{display:false}},y:{grid:{color:'#e2d9bb'},ticks:{callback:v=>nf0.format(v)}}}}});
+  const top=Object.entries(DATA.sl).map(([ma,x])=>({ten:(DATA.svc.find(s=>s.ma===ma)||{ten:ma}).ten,v:x.tb[c.slL]})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,10);
+  document.getElementById('h-topsl').textContent='Top dịch vụ theo thuê bao mua gói · '+mLabel(c.slL);
+  mk('c-topsl',{type:'bar',data:{labels:top.map(x=>x.ten.replace('Bundle Data Account ','').replace('Bundle Add-on ','')),datasets:[{data:top.map(x=>x.v),backgroundColor:'#d9442e',borderRadius:8,maxBarThickness:18}]},
+    options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:(ctx)=>' '+nf0.format(ctx.raw)+' thuê bao'}}},scales:{x:{grid:{color:'#e2d9bb'},ticks:{callback:v=>nf0.format(v)}},y:{grid:{display:false}}}}});
+}
+
+function renderNhom(c){
+  const t=document.getElementById('t-nhom'); const ml=mLabel(c.L);
+  t.tHead.innerHTML=`<tr><th class="l">Nhóm dịch vụ</th><th>Số DV</th><th>DV có DT ${ml}</th><th>DTKH lũy kế</th><th>Cùng kỳ 2025</th><th>Tăng trưởng</th><th>Tỷ trọng</th><th>DT SCN lũy kế</th><th>DTKH ${ml}</th><th>So tháng trước</th></tr>`;
+  t.tBodies[0].innerHTML=c.G.map(g=>`<tr><td class="l"><span class="sw" style="background:${c.colorOf[g.nhom]}"></span>${esc(g.nhom)}</td><td>${g.n}</td><td>${g.on}</td><td><b>${money(g.ytd)}</b></td><td>${money(g.py)}</td><td>${badge(g.py?g.ytd/g.py-1:null)}</td><td>${nf1.format(g.ytd/c.tot.ytd*100)}%</td><td>${money(g.scn)}</td><td>${money(g.t)}</td><td>${badge(g.tp?g.t/g.tp-1:null)}</td></tr>`).join('');
+  const T=c.tot; t.tFoot.innerHTML=`<tr><td class="l">Tổng</td><td>${c.svc.length}</td><td>${c.svc.filter(s=>s.t>0).length}</td><td>${money(T.ytd)}</td><td>${money(T.py)}</td><td>${pct(T.py?T.ytd/T.py-1:null)}</td><td>100%</td><td>${money(T.scn)}</td><td>${money(T.t)}</td><td>${pct(T.tp?T.t/T.tp-1:null)}</td></tr>`;
+}
+
+function tags(s){let h='';if(/dừng/i.test(s.tt))h+='<span class="tag t-stop">'+esc(s.tt)+'</span>';else if(/trọng tâm/i.test(s.tt))h+='<span class="tag t-focus">Trọng tâm</span>';else if(s.tt&&!/không đánh giá/i.test(s.tt))h+='<span class="tag t-warn">'+esc(s.tt)+'</span>';if(/mới|dưới 6/i.test(s.xl))h+='<span class="tag t-new">'+esc(s.xl)+'</span>';return h}
+function renderDV(c){
+  const fn=document.getElementById('f-nhom').value, ft=document.getElementById('f-tt').value, q=document.getElementById('f-q').value.trim().toLowerCase();
+  let rows=c.svc.filter(s=>(!fn||s.nhom===fn)&&(!q||s.ten.toLowerCase().includes(q)||s.ma.toLowerCase().includes(q))&&(ft!=='on'||s.t>0)&&(ft!=='stop'||s.stop)&&(s.ytd||s.py||s.t));
+  const k=S.sort.k,d=S.sort.d; rows.sort((a,b)=>{const x=a[k],y=b[k];return typeof x==='string'?d*x.localeCompare(y,'vi'):d*((x??-1e18)-(y??-1e18))});
+  const ml=mLabel(c.L); const cols=[['ten','Dịch vụ','l'],['nhom','Nhóm','l'],['ytd','DTKH lũy kế'],['py','Cùng kỳ 2025'],['yoy','Tăng trưởng'],['scnY','DT SCN lũy kế'],['t','DTKH '+ml],['mom','So tháng trước']];
+  const t=document.getElementById('t-dv');
+  t.tHead.innerHTML='<tr><th class="l">#</th>'+cols.map(([k2,n,l])=>`<th class="${l||''}" data-k="${k2}">${n}${S.sort.k===k2?(S.sort.d<0?' ▼':' ▲'):''}</th>`).join('')+'</tr>';
+  t.tBodies[0].innerHTML=rows.map((s,i)=>`<tr><td class="l">${i+1}</td><td class="l"><b>${esc(s.ten)}</b>${tags(s)}</td><td class="l"><span class="sw" style="background:${c.colorOf[s.nhom]}"></span>${esc(s.nhom)}</td><td><b>${money(s.ytd)}</b></td><td>${money(s.py)}</td><td>${s.yoy==null?'<span class="bdg t-new">Mới</span>':badge(s.yoy)}</td><td>${money(s.scnY)}</td><td>${money(s.t)}</td><td>${badge(s.mom)}</td></tr>`).join('');
+  const sm=(k2)=>rows.reduce((a,s)=>a+s[k2],0);
+  t.tFoot.innerHTML=`<tr><td class="l" colspan="3">Tổng (${rows.length} dịch vụ)</td><td>${money(sm('ytd'))}</td><td>${money(sm('py'))}</td><td>${pct(sm('py')?sm('ytd')/sm('py')-1:null)}</td><td>${money(sm('scnY'))}</td><td>${money(sm('t'))}</td><td>${pct(sm('tp')?sm('t')/sm('tp')-1:null)}</td></tr>`;
+  t.tHead.querySelectorAll('th[data-k]').forEach(th=>th.addEventListener('click',()=>{const k2=th.dataset.k;S.sort=S.sort.k===k2?{k:k2,d:-S.sort.d}:{k:k2,d:typeof rows[0]?.[k2]==='string'?1:-1};renderDV(calc())}));
+  const top=[...rows].sort((a,b)=>b.ytd-a.ytd).slice(0,10);
+  mk('c-top',{type:'bar',data:{labels:top.map(s=>s.ten),datasets:[{label:'DTKH lũy kế',data:top.map(s=>trieu(s.ytd)),backgroundColor:top.map(s=>c.colorOf[s.nhom]),borderRadius:6,maxBarThickness:20}]},
+    options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:tipMoney},scales:{x:yTr,y:{grid:{display:false}}}}});
+}
+
+function render(){
+  const lat=latestIdx(); const sel=document.getElementById('sel-thang');
+  if(S.m==null||S.m>lat) S.m=lat;
+  sel.innerHTML=[...Array(lat-11).keys()].map(i=>i+12).reverse().map(i=>`<option value="${i}" ${i===S.m?'selected':''}>${mLabel(i)}</option>`).join('');
+  const c=calc();
+  document.getElementById('m-ky').textContent=`01/2026 – ${mLabel(c.L)}`;
+  document.getElementById('m-sodv').textContent=c.svc.length; document.getElementById('m-sonhom').textContent=c.G.length;
+  const fn=document.getElementById('f-nhom'), cur=fn.value;
+  fn.innerHTML='<option value="">Tất cả nhóm</option>'+c.G.map(g=>`<option ${g.nhom===cur?'selected':''}>${esc(g.nhom)}</option>`).join('');
+  renderKPI(c); renderCharts(c); renderThang(c); renderNhom(c); renderGoi(c); renderTD(c); renderDV(c); renderTT(c); renderBD(c); renderSL(c);
+  document.getElementById('side-sub').textContent=c.svc.length+' dịch vụ · '+c.G.length+' nhóm';
+}
+
+const MT={open:new Set()};
+function renderThang(c){
+  const k=document.getElementById('mt-ct').value, y=+document.getElementById('mt-nam').value;
+  const o=(y-2025)*12, last=y===2026?c.L:23, n=last-o+1, cols=[...Array(n).keys()].map(i=>o+i);
+  const prevOf=(a)=>y===2026?sum(a,0,c.L-12):null;
+  const cell=(v)=>v?`<td>${nf0.format(Math.round(v/1e6))}</td>`:'<td class="z">–</td>';
+  const ch=(cur,prev)=>prev==null?'<td></td>':`<td>${badge(prev?cur/prev-1:null)}</td>`;
+  document.getElementById('mt-h').textContent=(k==='dt'?'DTKH':'DT SCN')+' từng tháng năm '+y;
+  const t=document.getElementById('t-thang');
+  t.tHead.innerHTML='<tr><th class="l">Nhóm / dịch vụ</th>'+cols.map(i=>`<th>T${i-o+1}</th>`).join('')+`<th>Tổng ${y===2026?'lũy kế':'năm'}</th><th>${y===2026?'So cùng kỳ':''}</th></tr>`;
+  const groups=[...c.G].map(g=>({nhom:g.nhom,svc:c.svc.filter(s=>s.nhom===g.nhom)}));
+  const tot=new Array(24).fill(0);
+  let h='';
+  for(const g of groups){
+    const m=new Array(24).fill(0); g.svc.forEach(s=>s[k].forEach((v,i)=>m[i]+=v)); m.forEach((v,i)=>tot[i]+=v);
+    const T=sum(m,o,last), P=prevOf(m); const open=MT.open.has(g.nhom);
+    const subs=g.svc.filter(s=>sum(s[k],o,last)).sort((a,b)=>sum(b[k],o,last)-sum(a[k],o,last));
+    h+=`<tr class="grp${open?' open':''}" data-g="${esc(g.nhom)}"><td class="l"><span class="car">▸</span><span class="sw" style="background:${c.colorOf[g.nhom]}"></span>${esc(g.nhom)} <small style="color:#94a3b8;font-weight:500">(${subs.length})</small></td>${cols.map(i=>cell(m[i])).join('')}<td><b>${nf0.format(Math.round(T/1e6))}</b></td>${ch(T,P)}</tr>`;
+    if(open) h+=subs.map(s=>{const a=s[k],T2=sum(a,o,last),P2=prevOf(a);return `<tr class="sub"><td class="l">${esc(s.ten)}${tags(s)}</td>${cols.map(i=>cell(a[i])).join('')}<td><b>${nf0.format(Math.round(T2/1e6))}</b></td>${P2==null?'<td></td>':`<td>${P2?badge(T2/P2-1):'<span class="bdg t-new">Mới</span>'}</td>`}</tr>`}).join('');
+  }
+  t.tBodies[0].innerHTML=h;
+  const TT=sum(tot,o,last), PP=prevOf(tot);
+  t.tFoot.innerHTML=`<tr><td class="l">Tổng</td>${cols.map(i=>`<td>${nf0.format(Math.round(tot[i]/1e6))}</td>`).join('')}<td>${nf0.format(Math.round(TT/1e6))}</td><td>${PP==null?'':pct(PP?TT/PP-1:null)}</td></tr>`;
+  t.tBodies[0].querySelectorAll('tr.grp').forEach(r=>r.addEventListener('click',()=>{const g=r.dataset.g;MT.open.has(g)?MT.open.delete(g):MT.open.add(g);renderThang(calc())}));
+  document.getElementById('mt-mo').textContent=MT.open.size>=groups.length?'Thu gọn tất cả':'Mở rộng tất cả';
+  renderSvcM(c,k,y,o,last,cols,prevOf,cell);
+}
+function renderSvcM(c,k,y,o,last,cols,prevOf,cell){
+  const sn=document.getElementById('ms-n');
+  if(sn.options.length<=1) c.G.forEach(g=>sn.add(new Option(g.nhom,g.nhom)));
+  const fn=sn.value, q=document.getElementById('ms-q').value.trim().toLowerCase(), all=document.getElementById('ms-0').checked;
+  document.getElementById('ms-h').textContent=(k==='dt'?'DTKH':'DT SCN')+' từng dịch vụ theo tháng năm '+y;
+  const rows=c.svc.map(s=>({s,T:sum(s[k],o,last),P:prevOf(s[k])}))
+    .filter(r=>(!fn||r.s.nhom===fn)&&(!q||(r.s.ten+' '+(r.s.ma||'')).toLowerCase().includes(q))&&(all||r.T))
+    .sort((a,b)=>b.T-a.T||a.s.ten.localeCompare(b.s.ten,'vi'));
+  const GT=rows.reduce((a,r)=>a+r.T,0);
+  const t=document.getElementById('t-svc-m');
+  t.tHead.innerHTML='<tr><th>#</th><th class="l">Dịch vụ</th><th class="l">Nhóm</th>'+cols.map(i=>`<th>T${i-o+1}</th>`).join('')+`<th>Tổng ${y===2026?'lũy kế':'năm'}</th><th>Tỷ trọng</th><th>${y===2026?'So cùng kỳ':''}</th></tr>`;
+  t.tBodies[0].innerHTML=rows.map((r,j)=>{const a=r.s[k];return `<tr><td style="color:#a89f86">${j+1}</td><td class="l">${esc(r.s.ten)}${tags(r.s)}</td><td class="l"><span class="sw" style="background:${c.colorOf[r.s.nhom]}"></span>${esc(r.s.nhom)}</td>${cols.map(i=>cell(a[i])).join('')}<td><b>${nf0.format(Math.round(r.T/1e6))}</b></td><td>${GT?(r.T/GT*100).toFixed(1)+'%':''}</td>${r.P==null?'<td></td>':`<td>${r.P?badge(r.T/r.P-1):(r.T?'<span class="bdg t-new">Mới</span>':'')}</td>`}</tr>`}).join('')||`<tr><td colspan="${cols.length+6}" style="text-align:center;color:#a89f86">Không có dịch vụ phù hợp</td></tr>`;
+  const m=new Array(24).fill(0); rows.forEach(r=>r.s[k].forEach((v,i)=>m[i]+=v)); const PP=prevOf(m);
+  t.tFoot.innerHTML=`<tr><td></td><td class="l">Tổng (${rows.length} dịch vụ)</td><td></td>${cols.map(i=>`<td>${nf0.format(Math.round(m[i]/1e6))}</td>`).join('')}<td>${nf0.format(Math.round(GT/1e6))}</td><td></td><td>${PP==null?'':pct(PP?GT/PP-1:null)}</td></tr>`;
+}
+['ms-n','ms-0'].forEach(id=>document.getElementById(id).addEventListener('change',()=>renderThang(calc())));
+document.getElementById('ms-q').addEventListener('input',()=>renderThang(calc()));
+['mt-ct','mt-nam'].forEach(id=>document.getElementById(id).addEventListener('change',()=>renderThang(calc())));
+document.getElementById('mt-mo').addEventListener('click',()=>{const c=calc();if(MT.open.size>=c.G.length)MT.open.clear();else c.G.forEach(g=>MT.open.add(g.nhom));renderThang(c)});
+
+// ---------- Danh mục gói & theo dõi triển khai ----------
+const norm=s=>String(s||'').toLowerCase().replace(/bundle (data account|add-on) |data account |\(.*?\)/g,'').replace(/[^a-z0-9à-ỹ]/g,'');
+const PILL={'Đã khai trương':'p-ok','Đã hoàn thành':'p-ok','Đang triển khai':'p-run','Dừng triển khai':'p-stop','Tạm dừng triển khai':'p-pause','Đang bán':'p-ok','Mới mở':'p-new','Ngừng':'p-stop','Đúng tiến độ':'p-ok','Không đúng tiến độ':'p-late','Không đánh giá':'p-mute'};
+const pill=x=>x?`<span class="pl ${PILL[x]||'p-mute'}">${esc(x)}</span>`:'<span class="z">–</span>';
+// ---------- Trọng tâm ----------
+function renderTT(c){
+  const L=c.L, ml=mLabel(L), tr=x=>x>0&&x<5e5?'<1':nf0.format(Math.round(x/1e6));
+  const F=c.svc.filter(s=>/trọng tâm/i.test(s.tt)).sort((a,b)=>b.ytd-a.ytd);
+  const cat=catalog(c,c.slL); const tdAll=DATA.td||[];
+  const info=F.map(s=>{const e=cat.find(x=>x.key===s.ma)||cat.find(x=>{const a=norm(x.ten),b=norm(s.ten);return a&&b&&(a.includes(b)||b.includes(a))});
+    const pk=e?[...e.pk.values()]:[]; const sl=DATA.sl[s.ma];
+    const n=norm(s.ten); const td=tdAll.filter(r=>{const m=norm(r.dv);return m&&(n.includes(m)||m.includes(n))});
+    return {s,ban:pk.filter(p=>p.ban==='Đang bán'||p.ban==='Mới mở').length,npk:pk.length,tb:sl?sl.tb[c.slL]||0:0,tbp:sl?sl.tb[c.slL-1]||0:0,td}});
+  const T={ytd:0,py:0,t:0,tp:0}; F.forEach(s=>{T.ytd+=s.ytd;T.py+=s.py;T.t+=s.t;T.tp+=s.tp});
+  const tb=info.reduce((a,x)=>a+x.tb,0), tbp=info.reduce((a,x)=>a+x.tbp,0);
+  document.getElementById('tt-sub').textContent=`${F.length} dịch vụ được đánh giá "Trọng tâm" · số liệu đến tháng ${ml}`;
+  document.getElementById('tt-kpi').innerHTML=[
+    kpi('#10b981','','star',String(F.length),'Dịch vụ trọng tâm',`${info.reduce((a,x)=>a+x.ban,0)} gói đang bán`,''),
+    kpi('#3b82f6','','money',money(T.ytd),'DTKH lũy kế 2026',`Chiếm ${nf1.format(T.ytd/c.tot.ytd*100)}% tổng DTKH`,''),
+    kpi('#8b5cf6','','cal',money(T.t),`DTKH tháng ${ml}`,`Tháng trước: ${money(T.tp)}`,badge(T.tp?T.t/T.tp-1:null)),
+    kpi('#f97316','','box',nf0.format(tb),`TB mua gói ${mLabel(c.slL)}`,`Tháng trước: ${nf0.format(tbp)}`,badge(tbp?tb/tbp-1:null))
+  ].join('');
+  const cols=[...Array(L-11).keys()].map(i=>12+i);
+  mk('c-tt',{type:'line',data:{labels:cols.map(i=>'T'+(i-11)),datasets:F.map((s,j)=>({label:s.ten,data:cols.map(i=>Math.round(s.dt[i]/1e6)),borderColor:PALETTE[j],backgroundColor:PALETTE[j],borderWidth:2,pointRadius:3,tension:.3}))},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:x=>` ${x.dataset.label}: ${nf0.format(x.raw)} tr`}}},scales:{y:{grid:{color:'#e2d9bb'},ticks:{callback:v=>nf0.format(v)}},x:{grid:{display:false}}}}});
+  mk('c-tt2',{type:'bar',data:{labels:F.map(s=>s.ten.replace(/^Bundle Data Account /,'BDA ')),datasets:[{label:'Cùng kỳ 2025',data:F.map(s=>Math.round(s.py/1e6)),backgroundColor:'#b8aa80',borderRadius:4,borderSkipped:'start'},{label:'Lũy kế 2026',data:F.map(s=>Math.round(s.ytd/1e6)),backgroundColor:'#14967f',borderRadius:4,borderSkipped:'start'}]},
+    options:{maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:x=>` ${x.dataset.label}: ${nf0.format(x.raw)} tr`}}},scales:{x:{grid:{color:'#e2d9bb'},ticks:{callback:v=>nf0.format(v)}},y:{grid:{display:false}}}}});
+  const t=document.getElementById('t-tt');
+  t.tHead.innerHTML='<tr><th class="l">Dịch vụ</th><th class="l">Nhóm</th><th>Khai trương</th>'+cols.map(i=>`<th>T${i-11}</th>`).join('')+'<th>Lũy kế</th><th>So cùng kỳ</th><th>Tỷ trọng</th><th>±% tháng</th><th>TB mua gói</th><th>Gói đang bán</th><th class="l">Triển khai</th></tr>';
+  t.tBodies[0].innerHTML=info.map(({s,ban,npk,tb,tbp,td})=>{const done=td.filter(r=>/khai trương/i.test(r.tt)).length;
+    const tdTxt=td.length?`${done}/${td.length} gói đã khai trương`:'–';
+    return `<tr><td class="l"><b>${esc(s.ten)}</b>${/mới|dưới 6/i.test(s.xl)?'<span class="tag t-new">'+esc(s.xl)+'</span>':''}</td><td class="l" style="white-space:nowrap;font-size:12px"><span class="sw" style="background:${c.colorOf[s.nhom]}"></span>${esc(s.nhom)}</td><td>${esc(s.kt||'–')}</td>${cols.map(i=>s.dt[i]?`<td>${tr(s.dt[i])}</td>`:'<td class="z">–</td>').join('')}<td><b>${tr(s.ytd)}</b></td><td>${s.py?badge(s.yoy):'<span class="bdg t-new">Mới</span>'}</td><td>${nf1.format(s.ytd/T.ytd*100)}%</td><td>${badge(s.mom)}</td><td>${tb?nf0.format(tb)+' '+badge(tbp?tb/tbp-1:null):'–'}</td><td>${npk?ban+'/'+npk:'–'}</td><td class="l" style="font-size:12px;white-space:nowrap">${tdTxt}</td></tr>`}).join('');
+  const m=new Array(24).fill(0); F.forEach(s=>s.dt.forEach((v,i)=>m[i]+=v));
+  t.tFoot.innerHTML=`<tr><td class="l">Tổng</td><td></td><td></td>${cols.map(i=>`<td>${tr(m[i])}</td>`).join('')}<td>${tr(T.ytd)}</td><td>${pct(T.py?T.ytd/T.py-1:null)}</td><td>100%</td><td>${pct(T.tp?T.t/T.tp-1:null)}</td><td>${nf0.format(tb)}</td><td></td><td></td></tr>`;
+}
+// ---------- Biến động ----------
+function renderBD(c){
+  const L=c.L, ml=mLabel(L), pl=mLabel(L-1), tr=x=>Math.abs(x)>0&&Math.abs(x)<5e5?(x<0?'>-1':'<1'):nf0.format(Math.round(x/1e6));
+  document.getElementById('bd-sub').textContent=`So sánh DTKH tháng ${ml} với tháng ${pl}`;
+  const d=c.svc.map(s=>({s,dl:s.t-s.tp}));
+  const up=d.filter(x=>x.dl>0).sort((a,b)=>b.dl-a.dl), dn=d.filter(x=>x.dl<0).sort((a,b)=>a.dl-b.dl);
+  const head=`<tr><th>#</th><th class="l">Dịch vụ</th><th>${pl}</th><th>${ml}</th><th>Chênh lệch</th></tr>`;
+  const row=(x,j)=>`<tr><td style="color:#a89f86">${j+1}</td><td class="l">${esc(x.s.ten)}${/trọng tâm/i.test(x.s.tt)?' <span title="Trọng tâm">⭐</span>':''}</td><td>${tr(x.s.tp)}</td><td>${tr(x.s.t)}</td><td><b style="color:${x.dl>0?'#2f6b3c':'#a33a2a'}">${x.dl>0&&x.dl>=5e5?'+':''}${tr(x.dl)}</b> <small style="color:#a89f86">${x.s.tp?pct(x.s.mom):'mới'}</small></td></tr>`;
+  document.getElementById('bd-h1').textContent=`Top 10 tăng mạnh nhất (${up.length} dịch vụ tăng)`;
+  document.getElementById('bd-h2').textContent=`Top 10 giảm mạnh nhất (${dn.length} dịch vụ giảm)`;
+  const tu=document.getElementById('t-up'),td=document.getElementById('t-down');
+  tu.tHead.innerHTML=head; td.tHead.innerHTML=head;
+  tu.tBodies[0].innerHTML=up.slice(0,10).map(row).join(''); td.tBodies[0].innerHTML=dn.slice(0,10).map(row).join('');
+  const W=[];
+  for(const s of c.svc){ const a=s.dt;
+    if(a[L-1]>0&&!a[L]) W.push({s,k:'Mất doanh thu',c:'p-stop',o:0});
+    else if(a[L]>0&&!a[L-1]) W.push({s,k:'Mới có doanh thu',c:'p-new',o:4});
+    else if(a[L-1]>=2e7&&a[L]<a[L-1]*0.7) W.push({s,k:'Giảm sâu',c:'p-late',o:1});
+    else if(a[L]>0&&a[L]<a[L-1]&&a[L-1]<a[L-2]&&a[L-2]<a[L-3]) W.push({s,k:'Giảm 3 tháng liền',c:'p-pause',o:2}); }
+  W.sort((a,b)=>a.o-b.o||b.s.tp-a.s.tp);
+  const cnt=k=>W.filter(w=>w.k===k).length;
+  const tw=document.getElementById('t-warn');
+  tw.tHead.innerHTML=`<tr><th class="l">Cảnh báo</th><th class="l">Dịch vụ</th><th class="l">Nhóm</th><th>${mLabel(L-3)}</th><th>${mLabel(L-2)}</th><th>${pl}</th><th>${ml}</th><th>±% tháng</th><th>Lũy kế 2026</th></tr>`;
+  tw.tBodies[0].innerHTML=W.map(w=>{const a=w.s.dt;return `<tr><td class="l"><span class="pl ${w.c}">${w.k}</span></td><td class="l">${esc(w.s.ten)}${tags(w.s)}</td><td class="l" style="font-size:12px;white-space:nowrap">${esc(w.s.nhom)}</td>${[L-3,L-2,L-1,L].map(i=>a[i]?`<td>${tr(a[i])}</td>`:'<td class="z">–</td>').join('')}<td>${w.s.tp?badge(w.s.mom):''}</td><td>${tr(w.s.ytd)}</td></tr>`}).join('')||'<tr><td colspan="9" style="text-align:center;color:#a89f86">Không có cảnh báo</td></tr>';
+  const R=c.svc.filter(s=>s.ytd>0).sort((a,b)=>b.ytd-a.ytd); let acc=0; const cum=R.map(s=>(acc+=s.ytd)/c.tot.ytd*100);
+  const n80=cum.findIndex(x=>x>=80)+1, top5=cum[4]||0;
+  document.getElementById('bd-kpi').innerHTML=[
+    kpi('#10b981','','money',String(up.length),'Dịch vụ tăng',`Tổng tăng: +${money(up.reduce((a,x)=>a+x.dl,0))}`,''),
+    kpi('#ec4899','','cal',String(dn.length),'Dịch vụ giảm',`Tổng giảm: ${money(dn.reduce((a,x)=>a+x.dl,0))}`,''),
+    kpi('#f59e0b','','box',String(W.length-cnt('Mới có doanh thu')),'Dịch vụ cần chú ý',`${cnt('Mất doanh thu')} mất DT · ${cnt('Giảm sâu')} giảm sâu · ${cnt('Giảm 3 tháng liền')} giảm liên tục`,''),
+    kpi('#8b5cf6','','share',nf1.format(top5)+'%','Tỷ trọng top 5 dịch vụ',`${n80} dịch vụ tạo 80% DTKH lũy kế`,'')
+  ].join('');
+  const N=Math.min(30,R.length);
+  mk('c-pareto',{data:{labels:R.slice(0,N).map(s=>s.ten.length>16?s.ten.slice(0,15)+'…':s.ten),datasets:[
+    {type:'bar',label:'DTKH lũy kế (triệu)',data:R.slice(0,N).map(s=>Math.round(s.ytd/1e6)),backgroundColor:R.slice(0,N).map(s=>c.colorOf[s.nhom]),borderRadius:4,borderSkipped:'start'}]},
+    options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:x=>R[x[0].dataIndex].ten,label:x=>` ${nf0.format(x.raw)} tr · lũy kế ${nf1.format(cum[x.dataIndex])}% tổng`}}},scales:{y:{grid:{color:'#e2d9bb'},ticks:{callback:v=>nf0.format(v)}},x:{grid:{display:false},ticks:{maxRotation:60,minRotation:45,font:{size:10}}}}}});
+  document.getElementById('bd-pareto').textContent=`${N} dịch vụ có DTKH lũy kế lớn nhất, màu theo nhóm. Top 5 chiếm ${nf1.format(top5)}% và ${n80}/${R.length} dịch vụ tạo ra 80% tổng DTKH lũy kế 2026. Rê chuột lên cột để xem tỷ lệ cộng dồn.`;
+}
+// ---------- Sản lượng ----------
+const SLM={open:new Set()};
+function renderSL(c){
+  const M=c.slL, ml=mLabel(M), pl=mLabel(M-1); const SL=DATA.sl||{}, PK=DATA.pkg||{};
+  const nameOf=ma=>(DATA.svc.find(s=>s.ma===ma)||{ten:ma}).ten;
+  const S=k=>{const a=new Array(24).fill(0);Object.values(SL).forEach(x=>(x[k]||[]).forEach((v,i)=>a[i]+=v||0));return a};
+  const tb=S('tb'),goi=S('goi'),ptm=S('ptm'),dt=S('dt');
+  const nsv=Object.values(SL).filter(x=>x.tb[M]>0).length, npk=Object.values(PK).flat().filter(p=>p.tb[M]>0||p.goi[M]>0).length;
+  const ch=(a)=>badge(a[M-1]?a[M]/a[M-1]-1:null);
+  const arpu=i=>tb[i]?dt[i]/tb[i]:0;
+  document.getElementById('sl-sub').textContent=`Số liệu gói bundle đến tháng ${ml} · so với ${pl}`;
+  document.getElementById('sl-kpi').innerHTML=[
+    kpi('#8b5cf6','','box',nf0.format(tb[M]),`TB mua gói ${ml}`,`Tháng trước: ${nf0.format(tb[M-1])}`,ch(tb),sparkPath(tb,'#5b4636')),
+    kpi('#3b82f6','','cal',nf0.format(goi[M]),'Lượt mua gói',`${nf1.format(tb[M]?goi[M]/tb[M]:0)} lượt/thuê bao`,ch(goi)),
+    kpi('#10b981','','share',nf0.format(ptm[M]),'TB phát triển mới',`Tháng trước: ${nf0.format(ptm[M-1])}`,ch(ptm)),
+    kpi('#f97316','','money',money(dt[M]),'Doanh thu gói bundle',`${nf0.format(Math.round(arpu(M)/1e3))}k đ/thuê bao`,ch(dt)),
+    kpi('#ec4899','','grid',String(npk),'Gói có phát sinh bán',`${nsv} dịch vụ có thuê bao`,'')
+  ].join('');
+  const idx=[...Array(M-11).keys()].map(i=>12+i), lb=idx.map(i=>'T'+(i-11));
+  const yN={grid:{color:'#e2d9bb'},ticks:{callback:v=>nf0.format(v)}};
+  mk('c-ptm',{data:{labels:lb,datasets:[
+    {type:'bar',label:'TB phát triển mới',data:idx.map(i=>ptm[i]),backgroundColor:'#14967f',borderRadius:4,borderSkipped:'start',maxBarThickness:26,yAxisID:'y'}]},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:x=>` ${x.dataset.label}: ${nf0.format(x.raw)}`}}},scales:{x:{grid:{display:false}},y:yN}}});
+  mk('c-sldt',{type:'bar',data:{labels:lb,datasets:[{label:'Doanh thu bundle (triệu)',data:idx.map(i=>Math.round(dt[i]/1e6)),backgroundColor:'#e07b10',borderRadius:4,borderSkipped:'start',maxBarThickness:26}]},
+    options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:x=>` ${nf0.format(x.raw)} triệu`,afterLabel:x=>` ${nf0.format(Math.round(arpu(idx[x.dataIndex])/1e3))}k đ/thuê bao`}}},scales:{x:{grid:{display:false}},y:yN}}});
+  // bảng từng dịch vụ
+  const k=document.getElementById('slm-k').value, y=+document.getElementById('slm-y').value;
+  const o=(y-2025)*12, last=y===2026?M:23, cols=[...Array(last-o+1).keys()].map(i=>o+i);
+  const isD=k==='dt', f=v=>!v?'<td class="z">–</td>':`<td>${isD?(v<5e5?'<1':nf0.format(Math.round(v/1e6))):nf0.format(v)}</td>`;
+  const agg=k==='dt'||k==='goi'||k==='ptm'; // cộng dồn được; TB lấy tháng cuối
+  const lbl={tb:'Thuê bao mua gói',goi:'Lượt mua gói',ptm:'TB phát triển mới',dt:'Doanh thu bundle (triệu đồng)'}[k];
+  document.getElementById('slm-h').textContent=`${lbl} từng dịch vụ theo tháng năm ${y}`;
+  const rows=Object.entries(SL).map(([ma,x])=>({ma,ten:nameOf(ma),a:x[k]||[],T:agg?sum(x[k]||[],o,last):(x[k]||[])[last]||0})).filter(r=>sum(r.a,o,last)>0).sort((a,b)=>b.T-a.T);
+  const GT=rows.reduce((s,r)=>s+r.T,0);
+  const t=document.getElementById('t-slm');
+  t.tHead.innerHTML='<tr><th class="l">Dịch vụ / gói</th>'+cols.map(i=>`<th>T${i-o+1}</th>`).join('')+`<th>${agg?'Tổng':'Tháng cuối'}</th><th>Tỷ trọng</th><th>±% tháng</th></tr>`;
+  const mm=a=>{const c1=a[last]||0,p=a[last-1]||0;return p?badge(c1/p-1):(c1?'<span class="bdg t-new">Mới</span>':'')};
+  const fT=v=>isD?nf0.format(Math.round(v/1e6)):nf0.format(v);
+  let h='';
+  for(const r of rows){ const open=SLM.open.has(r.ma); const pk=(PK[r.ma]||[]).filter(p=>sum(p[k==='ptm'?'tb':k]||[],o,last)>0);
+    h+=`<tr class="grp${open?' open':''}" data-m="${esc(r.ma)}"><td class="l">${pk.length&&k!=='ptm'?'<span class="car">▸</span>':''}${esc(r.ten)} <small style="color:#a89f86;font-weight:600">${pk.length?'('+pk.length+' gói)':''}</small></td>${cols.map(i=>f(r.a[i])).join('')}<td><b>${fT(r.T)}</b></td><td>${GT?nf1.format(r.T/GT*100)+'%':''}</td><td>${mm(r.a)}</td></tr>`;
+    if(open&&k!=='ptm') h+=pk.map(p=>{const a=p[k]||[];const T=agg?sum(a,o,last):a[last]||0;return `<tr class="sub"><td class="l">${esc(p.g)}</td>${cols.map(i=>f(a[i])).join('')}<td>${fT(T)}</td><td></td><td>${mm(a)}</td></tr>`}).join('');
+  }
+  t.tBodies[0].innerHTML=h;
+  const tot=new Array(24).fill(0); rows.forEach(r=>r.a.forEach((v,i)=>tot[i]+=v||0));
+  t.tFoot.innerHTML=`<tr><td class="l">Tổng (${rows.length} dịch vụ)</td>${cols.map(i=>`<td>${fT(tot[i])}</td>`).join('')}<td>${fT(GT)}</td><td></td><td>${tot[last-1]?pct(tot[last]/tot[last-1]-1):''}</td></tr>`;
+  t.tBodies[0].querySelectorAll('tr.grp').forEach(r=>r.addEventListener('click',()=>{const m=r.dataset.m;SLM.open.has(m)?SLM.open.delete(m):SLM.open.add(m);renderSL(calc())}));
+  // top gói
+  const P=[];for(const [ma,pk] of Object.entries(PK)) for(const p of pk) if(p.tb[M]>0) P.push({ma,ten:nameOf(ma),p});
+  P.sort((a,b)=>b.p.tb[M]-a.p.tb[M]);
+  document.getElementById('slg-h').textContent=`Top 15 gói theo thuê bao mua gói · tháng ${ml} (${P.length} gói có thuê bao)`;
+  const tg=document.getElementById('t-slg');
+  tg.tHead.innerHTML=`<tr><th>#</th><th class="l">Gói cước</th><th class="l">Dịch vụ</th><th>TB ${pl}</th><th>TB ${ml}</th><th>±% TB</th><th>Lượt mua</th><th>Doanh thu</th><th>Tỷ trọng TB</th></tr>`;
+  tg.tBodies[0].innerHTML=P.slice(0,15).map((x,j)=>{const p=x.p;return `<tr><td style="color:#a89f86">${j+1}</td><td class="l"><b>${esc(p.g)}</b></td><td class="l">${esc(x.ten)}</td><td>${nf0.format(p.tb[M-1]||0)}</td><td><b>${nf0.format(p.tb[M])}</b></td><td>${p.tb[M-1]?badge(p.tb[M]/p.tb[M-1]-1):'<span class="bdg t-new">Mới</span>'}</td><td>${nf0.format(p.goi[M]||0)}</td><td>${money(p.dt[M]||0)}</td><td>${tb[M]?nf1.format(p.tb[M]/tb[M]*100)+'%':''}</td></tr>`}).join('');
+}
+['slm-k','slm-y'].forEach(id=>document.getElementById(id).addEventListener('change',()=>renderSL(calc())));
+function catalog(c,M){
+  const svcBy=Object.fromEntries(c.svc.map(s=>[s.ma,s])); const map=new Map(); const byCode={};
+  for(const [ma,pk] of Object.entries(DATA.pkg||{})){ const s=svcBy[ma]||{ten:ma,nhom:'(Chưa phân loại)',tt:'',xl:''};
+    const e={key:ma,ten:s.ten,nhom:s.nhom,s,pk:new Map()}; map.set(ma,e);
+    for(const p of pk){ const born=p.tb.findIndex((v,i)=>v||p.goi[i]||p.dt[i]); const act=i=>i>=0&&(p.tb[i]||p.goi[i]||p.dt[i]);
+      const st=born<0||born>M?null:![M,M-1,M-2].some(act)?'Ngừng':born>=M-1?'Mới mở':'Đang bán';
+      const o={g:p.g,ban:st,born,tb:p.tb[M]||0,goi:p.goi[M]||0,dt:p.dt[M]||0,dtp:p.dt[M-1]||0,lk:sum(p.dt,12,Math.max(12,M))};
+      if(st){e.pk.set(p.g,o); byCode[p.g.toUpperCase()]=e;} } }
+  for(const r of DATA.td||[]){ let e=byCode[r.goi.toUpperCase()];
+    if(!e){ const n=norm(r.dv); e=[...map.values()].find(x=>{const m=norm(x.ten);return m&&n&&(m===n||m.includes(n)||n.includes(m))}); }
+    if(!e){ e={key:'td:'+r.dv,ten:r.dv,nhom:r.lv||'(Chưa phân loại)',s:{tt:'',xl:''},pk:new Map()}; map.set(e.key,e); }
+    const o=e.pk.get(r.goi)||{g:r.goi,ban:null,born:-1,tb:0,goi:0,dt:0,dtp:0,lk:0}; o.td=r; e.pk.set(r.goi,o); }
+  return [...map.values()].filter(e=>e.pk.size);
+}
+function renderGoi(c){
+  const sel=document.getElementById('gp-m'); const months=[]; for(let i=c.slL;i>=0;i--) if(c.tb[i]>0) months.push(i);
+  let M=+sel.value; if(!sel.value||!months.includes(M)) M=c.slL;
+  sel.innerHTML=months.map(i=>`<option value="${i}" ${i===M?'selected':''}>Tháng ${mLabel(i)}</option>`).join('');
+  const all=catalog(c,M);
+  const nSel=document.getElementById('gp-n'),cur=nSel.value; const gs=[...new Set(all.map(x=>x.nhom))].sort((a,b)=>a.localeCompare(b,'vi'));
+  nSel.innerHTML='<option value="">Tất cả nhóm</option>'+gs.map(g=>`<option ${g===cur?'selected':''}>${esc(g)}</option>`).join('');
+  const fn=nSel.value, fs=document.getElementById('gp-st').value, q=document.getElementById('gp-q').value.trim().toLowerCase();
+  const ok=p=>!fs||p.ban===fs||(p.td&&p.td.tt===fs);
+  const list=all.filter(x=>!fn||x.nhom===fn).map(x=>({...x,rows:[...x.pk.values()].filter(p=>ok(p)&&(!q||x.ten.toLowerCase().includes(q)||p.g.toLowerCase().includes(q)))}))
+    .filter(x=>x.rows.length).map(x=>({...x,dt:x.rows.reduce((a,p)=>a+p.dt,0),dtp:x.rows.reduce((a,p)=>a+p.dtp,0),tb:x.rows.reduce((a,p)=>a+p.tb,0)}))
+    .sort((a,b)=>b.dt-a.dt||b.rows.length-a.rows.length||a.ten.localeCompare(b.ten,'vi'));
+  const R=list.flatMap(x=>x.rows); const ml=mLabel(M);
+  document.getElementById('gp-kpi').innerHTML=[
+    kpi('#f59e0b','','pkg',nf0.format(R.length),'Gói trong danh mục',`${list.length} dịch vụ`,''),
+    kpi('#10b981','','share',nf0.format(R.filter(p=>p.ban==='Đang bán'||p.ban==='Mới mở').length),'Gói đang bán',`Tháng ${ml}`,''),
+    kpi('#3b82f6','','cal',nf0.format(R.filter(p=>p.td&&p.td.tt==='Đang triển khai').length),'Gói đang triển khai','Theo bảng theo dõi tiến độ',''),
+    kpi('#ec4899','','money',money(R.reduce((a,p)=>a+p.dt,0)),'Doanh thu gói',`Tháng ${ml}`,badge(R.reduce((a,p)=>a+p.dtp,0)?R.reduce((a,p)=>a+p.dt,0)/R.reduce((a,p)=>a+p.dtp,0)-1:null))].join('');
+  const grid=document.getElementById('gp-grid');
+  if(!list.length){grid.innerHTML='<div class="empty">Không có gói nào khớp bộ lọc.</div>';return;}
+  grid.innerHTML=list.map((x,k)=>{ const rows=[...x.rows].sort((a,b)=>(a.ban==='Ngừng')-(b.ban==='Ngừng')||b.dt-a.dt||b.tb-a.tb||a.g.localeCompare(b.g,'vi',{numeric:true}));
+    const name=x.ten.replace(/^Bundle (Data Account|Add-on) /,'');
+    return `<article class="pc" style="--pb:${c.pastelOf[x.nhom]||'#efe3cf'}">
+      <header class="pc-h"><span class="pc-ic">${esc((name.trim()[0]||'?').toUpperCase())}</span><div><h3>${esc(x.ten)}${tags(x.s)}</h3><small>${esc(x.nhom)} · ${rows.length} gói${x.dt?` · ${money(x.dt)} tháng ${ml}`:''}</small></div></header>
+      <div class="tw"><table class="pt"><thead><tr><th class="l">Gói cước</th><th class="l">Triển khai</th><th class="l">Bán hàng</th><th class="l">Khai trương</th><th>Thuê bao</th><th>Lượt mua</th><th>Doanh thu</th><th>±% tháng</th></tr></thead><tbody>
+      ${rows.map(p=>`<tr${p.ban==='Ngừng'?' class="off"':''}><td class="l"><b>${esc(p.g)}</b></td><td class="l">${pill(p.td&&p.td.tt)}</td><td class="l">${pill(p.ban)}</td><td class="l">${esc(p.td&&p.td.kt?p.td.kt:(p.born>=0?mLabel(p.born):''))||'<span class="z">–</span>'}</td><td>${p.ban?nf0.format(p.tb):'<span class="z">–</span>'}</td><td>${p.ban?nf0.format(p.goi):'<span class="z">–</span>'}</td><td>${p.ban?money(p.dt):'<span class="z">–</span>'}</td><td>${p.dtp?badge(p.dt/p.dtp-1):'<span class="z">–</span>'}</td></tr>`).join('')}
+      </tbody></table></div></article>`}).join('');
+}
+['gp-m','gp-n','gp-st','gp-q'].forEach(id=>document.getElementById(id).addEventListener('input',()=>renderGoi(calc())));
+
+function renderTD(c){
+  const rows=DATA.td||[]; const fs=document.getElementById('td-st').value, q=document.getElementById('td-q').value.trim().toLowerCase();
+  const n=k=>rows.filter(r=>r.tt===k).length; const rated=rows.filter(r=>/tiến độ/.test(r.dg)); const ontime=rated.filter(r=>r.dg==='Đúng tiến độ').length;
+  document.getElementById('td-kpi').innerHTML=[
+    kpi('#f59e0b','','pkg',nf0.format(rows.length),'Gói đang theo dõi',`${new Set(rows.map(r=>r.dv)).size} dịch vụ`,''),
+    kpi('#10b981','','share',nf0.format(n('Đã khai trương')+n('Đã hoàn thành')),'Đã khai trương','',''),
+    kpi('#3b82f6','','cal',nf0.format(n('Đang triển khai')),'Đang triển khai','',''),
+    kpi('#ec4899','','grid',nf0.format(n('Dừng triển khai')+n('Tạm dừng triển khai')),'Dừng / tạm dừng','',''),
+    kpi('#8b5cf6','','money',rated.length?nf0.format(ontime/rated.length*100)+'%':'—','Đúng tiến độ',`${ontime}/${rated.length} gói được đánh giá`,'')].join('');
+  const f=rows.filter(r=>(!fs||r.tt===fs)&&(!q||r.dv.toLowerCase().includes(q)||r.goi.toLowerCase().includes(q)));
+  const by=new Map(); f.forEach(r=>{if(!by.has(r.dv))by.set(r.dv,[]);by.get(r.dv).push(r)});
+  const t=document.getElementById('t-td');
+  t.tHead.innerHTML='<tr><th class="l">Gói cước</th><th class="l">Lĩnh vực</th><th class="l">Mô hình</th><th class="l">Bắt đầu</th><th class="l">Dự kiến HT</th><th class="l">Hoàn thành</th><th class="l">Khai trương</th><th>Số tháng</th><th class="l">Trạng thái</th><th class="l">Đánh giá</th></tr>';
+  t.tBodies[0].innerHTML=[...by.entries()].map(([dv,rs])=>{
+    const note=rs.find(r=>r.vm_vnp||r.kn_vnp||r.vm_media||r.kn_media);
+    return `<tr class="svc"><td class="l" colspan="10"><b>${esc(dv)}</b> <small class="mut">· ${rs.length} gói${rs[0].buoc?' · '+esc(rs[0].buoc):''}</small></td></tr>`+
+    rs.map(r=>`<tr class="pk"><td class="l"><b>${esc(r.goi)}</b></td><td class="l">${esc(r.lv)}</td><td class="l">${esc(r.mh)}</td><td class="l">${esc(r.bd)}</td><td class="l">${esc(r.dk)}</td><td class="l">${esc(r.ht)||'<span class="z">–</span>'}</td><td class="l">${esc(r.kt)||'<span class="z">–</span>'}</td><td>${esc(r.thang)||'<span class="z">–</span>'}</td><td class="l">${pill(r.tt)}</td><td class="l">${pill(r.dg)}</td></tr>`).join('')+
+    (note?`<tr class="nt"><td class="l" colspan="10">${[['Vướng mắc (VNP)',note.vm_vnp],['Kiến nghị (VNP)',note.kn_vnp],['Vướng mắc (Media)',note.vm_media],['Kiến nghị (Media)',note.kn_media]].filter(x=>x[1]).map(([k,v])=>`<div><b>${k}:</b> ${esc(v)}</div>`).join('')}</td></tr>`:'');
+  }).join('')||'<tr><td class="l" colspan="10">Không có gói nào khớp bộ lọc.</td></tr>';
+}
+['td-st','td-q'].forEach(id=>document.getElementById(id).addEventListener('input',()=>renderTD(calc())));
+
+// ---------- Trang (menu trái) ----------
+const PAGES={'tong-quan':['s-tq','s-dt'],'theo-thang':['s-thang'],'nhom-dich-vu':['s-nhom'],'san-luong':['s-sl'],'trong-tam':['s-tt'],'bien-dong':['s-bd'],'danh-muc-goi':['s-goi'],'theo-doi':['s-td'],'dich-vu':['s-ct']};
+function showPage(p){ if(!PAGES[p]) p='tong-quan';
+  Object.values(PAGES).flat().forEach(id=>document.getElementById(id).hidden=!PAGES[p].includes(id));
+  document.querySelectorAll('.nb').forEach(b=>{const on=b.dataset.p===p;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false');if(on&&innerWidth<=900)b.scrollIntoView({inline:'center',block:'nearest'})});
+  Object.values(charts).forEach(ch=>ch.resize()); scrollTo({top:0});
+}
+document.querySelectorAll('.nb').forEach(b=>b.addEventListener('click',()=>{ if(location.hash!=='#'+b.dataset.p) location.hash=b.dataset.p; else showPage(b.dataset.p); }));
+addEventListener('hashchange',()=>showPage(location.hash.slice(1)));
+
+// ---------- Điều khiển ----------
+document.getElementById('sel-thang').addEventListener('change',e=>{S.m=+e.target.value;render()});
+['f-nhom','f-tt','f-q'].forEach(id=>document.getElementById(id).addEventListener('input',()=>renderDV(calc())));
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));document.getElementById(b.dataset.go).scrollIntoView({behavior:'smooth',block:'start'})}));
+document.getElementById('b-rld').addEventListener('click',()=>{syncLive().then(()=>toast(SYNC.live?'Đã tải lại dữ liệu':'Đang dùng dữ liệu chốt ngày '+DATA.moc))});
+async function snap(){ const el=document.getElementById('app'); return html2canvas(el,{scale:2,backgroundColor:'#f2f0dd',useCORS:true}); }
+const fname=()=>'DVND_ThuHa_'+mLabel(S.m).replace('/','-');
+document.getElementById('b-jpg').addEventListener('click',async()=>{toast('Đang xuất ảnh…');const cv=await snap();const a=document.createElement('a');a.href=cv.toDataURL('image/jpeg',.92);a.download=fname()+'.jpg';a.click()});
+document.getElementById('b-pdf').addEventListener('click',async()=>{toast('Đang xuất PDF…');const cv=await snap();const {jsPDF}=window.jspdf;const w=cv.width/2,h=cv.height/2;const pdf=new jsPDF({orientation:w>h?'l':'p',unit:'px',format:[w,h]});pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,w,h);pdf.save(fname()+'.pdf')});
+
+setSync('Dữ liệu chốt ngày '+DATA.moc,'warn');
+render();
+showPage(location.hash.slice(1));
+syncLive();
+
+// ---------- Báo bản mới ----------
+(function(){
+  if(location.protocol==='file:') return;
+  let shown=false, dismissed=null;
+  async function check(){
+    try{ const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const v=await r.json();
+      if(v.build && v.build!==BUILD && v.build!==dismissed && !shown){ shown=true;
+        document.getElementById('upd-t').textContent=`Dữ liệu đã được cập nhật${v.moc?' (chốt ngày '+v.moc+')':''}. Tải lại trang để xem số mới nhất.`;
+        const u=document.getElementById('upd'); u.classList.add('show');
+        document.getElementById('upd-x').onclick=()=>{u.classList.remove('show');shown=false;dismissed=v.build};
+        document.getElementById('upd-r').onclick=()=>{location.href=location.pathname+'?v='+encodeURIComponent(v.build)+location.hash};
+      } }catch(e){}
+  }
+  setTimeout(check,4000); setInterval(check,5*60*1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden) check()});
+})();
+</script>
+<div id="upd" role="status" aria-live="polite"><h4>✨ Có bản cập nhật mới</h4><p id="upd-t">Dữ liệu vừa được cập nhật. Tải lại trang để xem số mới nhất.</p><div class="row"><button class="btn g" id="upd-x">Để sau</button><button class="btn p" id="upd-r">Tải lại ngay</button></div></div>
+</body>
+</html>
