@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DVND · Thu Hà</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f9dcc4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DV Thu Hà">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -191,11 +200,40 @@ nav.side,.side{border:1.5px solid #d9cca6;box-shadow:0 14px 30px -6px rgba(40,28
 #upd .row{display:flex;gap:8px;justify-content:flex-end}
 #upd:before{content:"";position:absolute;top:-9px;left:50%;width:70px;height:18px;margin-left:-35px;border-radius:3px;transform:rotate(-2deg);background:repeating-linear-gradient(45deg,rgba(233,196,106,.7) 0 6px,rgba(255,255,255,.6) 6px 12px)}
 @media(prefers-reduced-motion:reduce){#upd{transition:none}}
+
+/* ---------- Hiệu ứng ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:translateY(14px) scale(.9) rotate(var(--rot,0deg))}70%{opacity:1;transform:translateY(-3px) scale(1.02) rotate(var(--rot,0deg))}100%{transform:rotate(var(--rot,0deg))}}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg) scale(1.12)}60%{transform:rotate(8deg) scale(1.05)}}
+@keyframes tw{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes drift{from{background-position:0 0}to{background-position:280px 140px}}
+@keyframes shine{from{background-position:-200% 0}to{background-position:200% 0}}
+section.enter .sec-h{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+section.enter .card,section.enter .pc{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+section.enter .card:nth-of-type(2),section.enter .pc:nth-child(2){animation-delay:.07s}
+section.enter .card:nth-of-type(3),section.enter .pc:nth-child(3){animation-delay:.14s}
+section.enter .card:nth-of-type(n+4),section.enter .pc:nth-child(n+4){animation-delay:.2s}
+section.enter .grid2>.card:nth-child(2){animation-delay:.1s}
+section.enter .kpi{animation:pop .6s cubic-bezier(.2,.9,.3,1.3) both}
+section.enter .kpi:nth-child(2){animation-delay:.06s}section.enter .kpi:nth-child(3){animation-delay:.12s}section.enter .kpi:nth-child(4){animation-delay:.18s}section.enter .kpi:nth-child(5){animation-delay:.24s}
+.kpi,.card,.pc{transition:transform .2s ease,box-shadow .2s ease}
+.kpi:hover{transform:translateY(-4px) rotate(0deg);box-shadow:0 3px 0 rgba(90,70,30,.12),0 20px 30px -8px rgba(40,28,8,.38)}
+.card:hover,.pc:hover{transform:translateY(-2px)}
+.kpi:hover .ic{animation:wob .6s ease}
+.nb .ni{transition:transform .2s ease}.nb:hover .ni{transform:rotate(-8deg) scale(1.1)}.nb.on .ni{animation:wob .6s ease}
+.side-logo,.brand .logo{animation:tw 3.2s ease-in-out infinite}
+body{animation:drift 90s linear infinite}
+.btn{transition:transform .12s ease,box-shadow .12s ease}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #cf8a2a}
+tbody tr{transition:background-color .15s}tbody tr:hover td{background-color:#fff3cf}
+.bdg{transition:transform .15s}tr:hover .bdg{transform:scale(1.06)}
+.hero h1{background:linear-gradient(90deg,#2d2a20 0 40%,#e07b10 50%,#2d2a20 60% 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 6s ease-in-out infinite}
+body.exporting *{animation:none!important;transition:none!important}body.exporting .hero h1{-webkit-text-fill-color:currentColor;background:none}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.hero h1{-webkit-text-fill-color:currentColor;background:none}}
 </style>
 </head>
 <body>
 <nav class="side" aria-label="Menu">
-  <div class="side-brand"><span class="side-logo">DV</span><div><b>DVND</b><small>Nhóm dịch vụ Thu Hà</small></div></div>
+  <div class="side-brand"><span class="side-logo" style="background:none;box-shadow:none;padding:0"><img src="icon.svg" alt="" width="40" height="40" style="display:block;border-radius:12px;box-shadow:0 3px 0 rgba(90,70,30,.18)"></span><div><b>DVND</b><small>Nhóm dịch vụ Thu Hà</small></div></div>
   <button class="nb on" data-p="tong-quan"><span class="ni" style="background:#d6ecd9"><svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#5b4636" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M4.5 15.5 16 5.5l11.5 10" fill="#f08a7a"/><path d="M8 14v12.5h16V14" fill="#fff8e6"/><rect x="13.5" y="18" width="5" height="8.5" rx="1" fill="#8ec5a4"/></g></svg></span>Tổng quan</button>
   <i class="nh">Báo cáo</i>
   <button class="nb" data-p="theo-thang"><span class="ni" style="background:#d8e5f7"><svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#5b4636" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="7" width="22" height="20" rx="3" fill="#fff8e6"/><rect x="5" y="7" width="22" height="6" rx="3" fill="#7fb0ec"/><rect x="9" y="17" width="4" height="3" rx=".8" fill="#f0a63c"/><rect x="15" y="17" width="4" height="3" rx=".8" fill="#cbd5e1"/><rect x="21" y="17" width="3" height="3" rx=".8" fill="#cbd5e1"/><rect x="9" y="22" width="4" height="3" rx=".8" fill="#cbd5e1"/></g></svg></span>Doanh thu theo tháng</button>
@@ -493,6 +531,7 @@ function renderKPI(c){
   ].join('');
 }
 
+Chart.defaults.animation={duration:900,easing:'easeOutQuart'};
 Chart.defaults.font.family="Nunito,'Be Vietnam Pro',system-ui,sans-serif"; Chart.defaults.font.size=12; Chart.defaults.font.weight=700; Chart.defaults.color='#4f4836';
 Chart.defaults.plugins.tooltip.backgroundColor='#3b3426'; Chart.defaults.plugins.tooltip.padding=10; Chart.defaults.plugins.tooltip.cornerRadius=8;
 Chart.defaults.plugins.legend.labels.usePointStyle=true; Chart.defaults.plugins.legend.labels.boxWidth=8;
@@ -838,6 +877,8 @@ function showPage(p){ if(!PAGES[p]) p='tong-quan';
   Object.values(PAGES).flat().forEach(id=>document.getElementById(id).hidden=!PAGES[p].includes(id));
   document.querySelectorAll('.nb').forEach(b=>{const on=b.dataset.p===p;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false');if(on&&innerWidth<=900)b.scrollIntoView({inline:'center',block:'nearest'})});
   Object.values(charts).forEach(ch=>ch.resize()); scrollTo({top:0});
+  PAGES[p].forEach(id=>{const s=document.getElementById(id);s.classList.remove('enter');void s.offsetWidth;s.classList.add('enter')});
+  PAGES[p].forEach(id=>document.getElementById(id).querySelectorAll('canvas').forEach(cv=>{const ch=charts[cv.id];if(ch){ch.reset();ch.update()}}));
 }
 document.querySelectorAll('.nb').forEach(b=>b.addEventListener('click',()=>{ if(location.hash!=='#'+b.dataset.p) location.hash=b.dataset.p; else showPage(b.dataset.p); }));
 addEventListener('hashchange',()=>showPage(location.hash.slice(1)));
@@ -847,7 +888,7 @@ document.getElementById('sel-thang').addEventListener('change',e=>{S.m=+e.target
 ['f-nhom','f-tt','f-q'].forEach(id=>document.getElementById(id).addEventListener('input',()=>renderDV(calc())));
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));document.getElementById(b.dataset.go).scrollIntoView({behavior:'smooth',block:'start'})}));
 document.getElementById('b-rld').addEventListener('click',()=>{syncLive().then(()=>toast(SYNC.live?'Đã tải lại dữ liệu':'Đang dùng dữ liệu chốt ngày '+DATA.moc))});
-async function snap(){ const el=document.getElementById('app'); return html2canvas(el,{scale:2,backgroundColor:'#f2f0dd',useCORS:true}); }
+async function snap(){ const el=document.getElementById('app'); document.body.classList.add('exporting'); try{ return await html2canvas(el,{scale:2,backgroundColor:'#fff9ec',useCORS:true}); } finally { document.body.classList.remove('exporting'); } }
 const fname=()=>'DVND_ThuHa_'+mLabel(S.m).replace('/','-');
 document.getElementById('b-jpg').addEventListener('click',async()=>{toast('Đang xuất ảnh…');const cv=await snap();const a=document.createElement('a');a.href=cv.toDataURL('image/jpeg',.92);a.download=fname()+'.jpg';a.click()});
 document.getElementById('b-pdf').addEventListener('click',async()=>{toast('Đang xuất PDF…');const cv=await snap();const {jsPDF}=window.jspdf;const w=cv.width/2,h=cv.height/2;const pdf=new jsPDF({orientation:w>h?'l':'p',unit:'px',format:[w,h]});pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,w,h);pdf.save(fname()+'.pdf')});
