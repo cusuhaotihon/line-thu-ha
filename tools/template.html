@@ -229,6 +229,24 @@ tbody tr{transition:background-color .15s}tbody tr:hover td{background-color:#ff
 .hero h1{background:linear-gradient(90deg,#2d2a20 0 40%,#e07b10 50%,#2d2a20 60% 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 6s ease-in-out infinite}
 body.exporting *{animation:none!important;transition:none!important}body.exporting .hero h1{-webkit-text-fill-color:currentColor;background:none}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.hero h1{-webkit-text-fill-color:currentColor;background:none}}
+
+.ov-list{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:10px 22px}
+.ov-list li{position:relative;padding:8px 12px 8px 36px;background:#fffaf0;border:1px dashed #e2d6b4;border-radius:14px;font-size:13.5px;line-height:1.5;color:#3b3426}
+.ov-list li:before{content:attr(data-i);position:absolute;left:10px;top:8px;font-size:15px}
+.ov-list b{color:#2d2a20}
+.ov-more{margin-left:auto;font-size:12.5px;font-weight:800;color:#b86308;text-decoration:none;white-space:nowrap}.ov-more:hover{text-decoration:underline}
+.ov-bar{display:grid;grid-template-columns:minmax(120px,190px) 1fr auto;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+.ov-bar .tr{height:14px;background:#f3ecd6;border-radius:8px;overflow:hidden}
+.ov-bar .tr i{display:block;height:100%;border-radius:8px;transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+.ov-bar .v{font-weight:800;white-space:nowrap;text-align:right;min-width:120px}
+
+.grid2>*{min-width:0}.ch{flex-wrap:wrap}
+@media(max-width:600px){.ov-bar{grid-template-columns:1fr auto}.ov-bar .tr{grid-column:1/-1;grid-row:2}.ov-bar .v{min-width:0}.ov-more{font-size:11.5px}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.ov-stack{display:flex;height:22px;border-radius:12px;overflow:hidden;gap:2px;margin:6px 0 12px;background:#fffdf6}
+.ov-stack i{display:block;height:100%}
+.ov-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;margin-bottom:10px}
+.ov-leg span{display:inline-flex;align-items:center;gap:6px}.ov-leg b{font-weight:900}
 </style>
 </head>
 <body>
@@ -292,6 +310,23 @@ body.exporting *{animation:none!important;transition:none!important}body.exporti
     <div class="grid2">
       <div class="card" style="--cc:#2563eb"><div class="ch"><span class="sq"></span><h3>Doanh thu theo tháng năm 2026</h3></div><div class="cb"><div class="cv"><canvas id="c-thang"></canvas></div></div></div>
       <div class="card" style="--cc:#f97316"><div class="ch"><span class="sq"></span><h3>DTKH 2026 so với 2025</h3></div><div class="cb"><div class="cv"><canvas id="c-yoy"></canvas></div></div></div>
+    </div>
+  </section>
+
+  <section id="s-tq2">
+    <div class="sec-h"><h2>Điểm nhanh</h2><small id="ov-sub"></small></div>
+    <div class="card" style="--cc:#e07b10;margin-bottom:18px"><div class="ch"><span class="sq"></span><h3>📝 Tóm tắt tháng</h3></div><div class="cb"><ul class="ov-list" id="ov-sum"></ul></div></div>
+    <div class="grid2">
+      <div class="card" style="--cc:#2f6fd6"><div class="ch"><span class="sq"></span><h3 id="ov-h1">🏆 Top 5 dịch vụ trong tháng</h3><a class="ov-more" href="#theo-thang">Xem tất cả →</a></div><div class="cb"><div class="tw"><table id="t-ov-top"><thead></thead><tbody></tbody></table></div></div></div>
+      <div class="card" style="--cc:#14967f"><div class="ch"><span class="sq"></span><h3 id="ov-h2">🧩 Nhóm dịch vụ trong tháng</h3><a class="ov-more" href="#nhom-dich-vu">Chi tiết →</a></div><div class="cb"><div id="ov-nhom"></div></div></div>
+    </div>
+    <div class="grid2" style="margin-top:18px">
+      <div class="card" style="--cc:#3e8f4c"><div class="ch"><span class="sq"></span><h3>⭐ Sản phẩm trọng tâm</h3><a class="ov-more" href="#trong-tam">Chi tiết →</a></div><div class="cb"><div class="tw"><table id="t-ov-tt"><thead></thead><tbody></tbody></table></div></div></div>
+      <div class="card" style="--cc:#d9442e"><div class="ch"><span class="sq"></span><h3>🚩 Tiến độ triển khai gói</h3><a class="ov-more" href="#theo-doi">Chi tiết →</a></div><div class="cb"><div id="ov-td"></div></div></div>
+    </div>
+    <div class="grid2" style="margin-top:18px">
+      <div class="card" style="--cc:#8ec5a4"><div class="ch"><span class="sq"></span><h3 id="ov-h3">📈 Tăng mạnh nhất</h3><a class="ov-more" href="#bien-dong">Xem thêm →</a></div><div class="cb"><div class="tw"><table id="t-ov-up"><tbody></tbody></table></div></div></div>
+      <div class="card" style="--cc:#f08a7a"><div class="ch"><span class="sq"></span><h3 id="ov-h4">📉 Giảm mạnh nhất</h3><a class="ov-more" href="#bien-dong">Xem thêm →</a></div><div class="cb"><div class="tw"><table id="t-ov-dn"><tbody></tbody></table></div></div></div>
     </div>
   </section>
 
@@ -598,7 +633,7 @@ function render(){
   document.getElementById('m-sodv').textContent=c.svc.length; document.getElementById('m-sonhom').textContent=c.G.length;
   const fn=document.getElementById('f-nhom'), cur=fn.value;
   fn.innerHTML='<option value="">Tất cả nhóm</option>'+c.G.map(g=>`<option ${g.nhom===cur?'selected':''}>${esc(g.nhom)}</option>`).join('');
-  renderKPI(c); renderCharts(c); renderThang(c); renderNhom(c); renderGoi(c); renderTD(c); renderDV(c); renderTT(c); renderBD(c); renderSL(c);
+  renderKPI(c); renderCharts(c); renderThang(c); renderNhom(c); renderGoi(c); renderTD(c); renderDV(c); renderTT(c); renderBD(c); renderSL(c); renderOV(c);
   document.getElementById('side-sub').textContent=c.svc.length+' dịch vụ · '+c.G.length+' nhóm';
 }
 
@@ -790,6 +825,60 @@ function renderSL(c){
   tg.tBodies[0].innerHTML=P.slice(0,15).map((x,j)=>{const p=x.p;return `<tr><td style="color:#a89f86">${j+1}</td><td class="l"><b>${esc(p.g)}</b></td><td class="l">${esc(x.ten)}</td><td>${nf0.format(p.tb[M-1]||0)}</td><td><b>${nf0.format(p.tb[M])}</b></td><td>${p.tb[M-1]?badge(p.tb[M]/p.tb[M-1]-1):'<span class="bdg t-new">Mới</span>'}</td><td>${nf0.format(p.goi[M]||0)}</td><td>${money(p.dt[M]||0)}</td><td>${tb[M]?nf1.format(p.tb[M]/tb[M]*100)+'%':''}</td></tr>`}).join('');
 }
 ['slm-k','slm-y'].forEach(id=>document.getElementById(id).addEventListener('change',()=>renderSL(calc())));
+// ---------- Tổng quan: điểm nhanh ----------
+function renderOV(c){
+  const L=c.L, ml=mLabel(L), pl=mLabel(L-1), tr=x=>nf0.format(Math.round(x/1e6));
+  document.getElementById('ov-sub').textContent=`Tháng ${ml} · tự tổng hợp từ các trang chi tiết`;
+  const S=c.svc, on=S.filter(s=>s.t>0);
+  const top=[...on].sort((a,b)=>b.t-a.t);
+  const d=S.map(s=>({s,dl:s.t-s.tp})), up=d.filter(x=>x.dl>0).sort((a,b)=>b.dl-a.dl), dn=d.filter(x=>x.dl<0).sort((a,b)=>a.dl-b.dl);
+  const G=[...c.G].map(g=>({...g})).sort((a,b)=>b.t-a.t);
+  const F=S.filter(s=>/trọng tâm/i.test(s.tt)).sort((a,b)=>b.t-a.t); const Ft=F.reduce((a,s)=>a+s.t,0), Ftp=F.reduce((a,s)=>a+s.tp,0);
+  const td=DATA.td||[], n=k=>td.filter(r=>r.tt===k).length;
+  const lost=S.filter(s=>s.tp>0&&!s.t).length, fresh=S.filter(s=>s.t>0&&!s.tp).length;
+  const tbL=c.tb[c.slL], tbP=c.tb[c.slL-1];
+  const dir=(a,b)=>!b?'':a>=b?`tăng <b>${pct(a/b-1)}</b>`:`giảm <b>${pct(a/b-1).replace('-','')}</b>`;
+  const items=[
+    ['💰',`DTKH tháng ${ml} đạt <b>${money(c.tot.t)}</b>, ${dir(c.tot.t,c.tot.tp)} so với tháng ${pl}. Lũy kế 2026: <b>${money(c.tot.ytd)}</b> (${pct(c.tot.py?c.tot.ytd/c.tot.py-1:null)} so cùng kỳ).`],
+    ['🧩',`Nhóm <b>${esc(G[0].nhom)}</b> dẫn đầu với ${money(G[0].t)} (${nf1.format(G[0].t/c.tot.t*100)}% doanh thu tháng). ${on.length}/${S.length} dịch vụ có doanh thu.`],
+    ['🏆',`Dịch vụ lớn nhất: <b>${esc(top[0].ten)}</b> ${money(top[0].t)}. Top 5 chiếm <b>${nf1.format(top.slice(0,5).reduce((a,s)=>a+s.t,0)/c.tot.t*100)}%</b> doanh thu tháng.`],
+    ['⭐',`${F.length} sản phẩm trọng tâm đạt <b>${money(Ft)}</b>, ${dir(Ft,Ftp)}, chiếm ${nf1.format(Ft/c.tot.t*100)}% doanh thu tháng.`],
+    ['📈',`${up.length} dịch vụ tăng, ${dn.length} dịch vụ giảm. Tăng nhiều nhất: <b>${esc(up[0]?up[0].s.ten:'–')}</b> (+${up[0]?tr(up[0].dl):0} tr). Giảm nhiều nhất: <b>${esc(dn[0]?dn[0].s.ten:'–')}</b> (${dn[0]?tr(dn[0].dl):0} tr).`],
+    ['📦',`Gói bundle: <b>${nf0.format(tbL)}</b> thuê bao mua gói tháng ${mLabel(c.slL)}, ${dir(tbL,tbP)}; ${nf0.format(c.ptm[c.slL])} thuê bao phát triển mới.`],
+    ['🚩',`Triển khai: ${td.length} gói đang theo dõi, <b>${n('Đã khai trương')+n('Đã hoàn thành')}</b> đã khai trương, <b>${n('Đang triển khai')}</b> đang triển khai, ${n('Dừng triển khai')+n('Tạm dừng triển khai')} dừng/tạm dừng.`],
+    ['⚠️',`${lost} dịch vụ mất doanh thu, ${fresh} dịch vụ mới phát sinh doanh thu trong tháng.`]
+  ];
+  document.getElementById('ov-sum').innerHTML=items.map(([i,h])=>`<li data-i="${i}">${h}</li>`).join('');
+  // top 5
+  document.getElementById('ov-h1').textContent=`🏆 Top 5 dịch vụ tháng ${ml}`;
+  const tt=document.getElementById('t-ov-top');
+  tt.tHead.innerHTML=`<tr><th>#</th><th class="l">Dịch vụ</th><th>${ml} (tr)</th><th>Tỷ trọng</th><th>±% tháng</th></tr>`;
+  tt.tBodies[0].innerHTML=top.slice(0,5).map((s,j)=>`<tr><td style="font-size:16px">${['🥇','🥈','🥉','4','5'][j]}</td><td class="l"><b>${esc(s.ten)}</b><br><small style="color:#8a8169">${esc(s.nhom)}</small></td><td><b>${tr(s.t)}</b></td><td>${nf1.format(s.t/c.tot.t*100)}%</td><td>${badge(s.mom)}</td></tr>`).join('');
+  // nhóm
+  document.getElementById('ov-h2').textContent=`🧩 Nhóm dịch vụ tháng ${ml}`;
+  const mx=Math.max(...G.map(g=>g.t),1);
+  document.getElementById('ov-nhom').innerHTML=`<div class="ov-stack">${G.filter(g=>g.t>0).map(g=>`<i title="${esc(g.nhom)}: ${nf1.format(g.t/c.tot.t*100)}%" style="width:${g.t/c.tot.t*100}%;background:${c.colorOf[g.nhom]}"></i>`).join('')}</div>`+
+    G.map((g,j)=>`<div class="ov-bar"><span><span class="sw" style="background:${c.colorOf[g.nhom]}"></span>${esc(g.nhom)}</span><div class="tr"><i style="width:${g.t/mx*100}%;background:${c.colorOf[g.nhom]};animation-delay:${j*.06}s"></i></div><span class="v">${tr(g.t)} tr ${badge(g.tp?g.t/g.tp-1:null)}</span></div>`).join('');
+  // trọng tâm
+  const tf=document.getElementById('t-ov-tt');
+  tf.tHead.innerHTML=`<tr><th class="l">Dịch vụ</th><th>${ml} (tr)</th><th>±% tháng</th><th>Lũy kế (tr)</th></tr>`;
+  tf.tBodies[0].innerHTML=F.map(s=>`<tr><td class="l"><b>${esc(s.ten)}</b></td><td>${tr(s.t)}</td><td>${badge(s.mom)}</td><td>${tr(s.ytd)}</td></tr>`).join('')+`<tr style="background:#fdf1d6"><td class="l"><b>Tổng</b></td><td><b>${tr(Ft)}</b></td><td>${badge(Ftp?Ft/Ftp-1:null)}</td><td><b>${tr(F.reduce((a,s)=>a+s.ytd,0))}</b></td></tr>`;
+  // tiến độ
+  const st=[['Đã khai trương','#3e8f4c'],['Đã hoàn thành','#14967f'],['Đang triển khai','#2f6fd6'],['Tạm dừng triển khai','#c9970a'],['Dừng triển khai','#d9442e']].map(([k,col])=>({k,col,v:n(k)})).filter(x=>x.v);
+  const other=td.length-st.reduce((a,x)=>a+x.v,0); if(other>0) st.push({k:'Khác',col:'#8f856a',v:other});
+  const rated=td.filter(r=>/tiến độ/.test(r.dg)), ok=rated.filter(r=>r.dg==='Đúng tiến độ').length;
+  const late=td.filter(r=>r.dg==='Không đúng tiến độ'&&r.tt==='Đang triển khai').slice(0,4);
+  document.getElementById('ov-td').innerHTML=`<div class="ov-stack">${st.map(x=>`<i title="${esc(x.k)}: ${x.v}" style="width:${x.v/td.length*100}%;background:${x.col}"></i>`).join('')}</div>
+    <div class="ov-leg">${st.map(x=>`<span><span class="sw" style="background:${x.col}"></span>${esc(x.k)} <b>${x.v}</b></span>`).join('')}</div>
+    <div class="ov-bar"><span>Đúng tiến độ</span><div class="tr"><i style="width:${rated.length?ok/rated.length*100:0}%;background:#3e8f4c"></i></div><span class="v">${ok}/${rated.length} gói</span></div>
+    ${late.length?`<p style="margin:12px 0 6px;font-size:12.5px;font-weight:800;color:#a33a2a">Đang triển khai nhưng chậm tiến độ:</p>`+late.map(r=>`<div style="font-size:13px;margin:3px 0">• <b>${esc(r.goi)}</b> · ${esc(r.dv)} <small style="color:#8a8169">(dự kiến ${esc(r.dk||'–')})</small></div>`).join(''):''}`;
+  // tăng / giảm
+  const row=x=>`<tr><td class="l">${esc(x.s.ten)}</td><td>${tr(x.s.tp)} → <b>${tr(x.s.t)}</b></td><td><b style="color:${x.dl>0?'#2f6b3c':'#a33a2a'}">${x.dl>0?'+':''}${tr(x.dl)}</b></td></tr>`;
+  document.getElementById('ov-h3').textContent=`📈 Tăng mạnh nhất (${up.length} dịch vụ tăng)`;
+  document.getElementById('ov-h4').textContent=`📉 Giảm mạnh nhất (${dn.length} dịch vụ giảm)`;
+  document.querySelector('#t-ov-up tbody').innerHTML=up.slice(0,5).map(row).join('');
+  document.querySelector('#t-ov-dn tbody').innerHTML=dn.slice(0,5).map(row).join('');
+}
 function catalog(c,M){
   const svcBy=Object.fromEntries(c.svc.map(s=>[s.ma,s])); const map=new Map(); const byCode={};
   for(const [ma,pk] of Object.entries(DATA.pkg||{})){ const s=svcBy[ma]||{ten:ma,nhom:'(Chưa phân loại)',tt:'',xl:''};
@@ -872,7 +961,7 @@ function renderTD(c){
 ['td-st','td-q'].forEach(id=>document.getElementById(id).addEventListener('input',()=>renderTD(calc())));
 
 // ---------- Trang (menu trái) ----------
-const PAGES={'tong-quan':['s-tq','s-dt'],'theo-thang':['s-thang'],'nhom-dich-vu':['s-nhom'],'san-luong':['s-sl'],'trong-tam':['s-tt'],'bien-dong':['s-bd'],'danh-muc-goi':['s-goi'],'theo-doi':['s-td'],'dich-vu':['s-ct']};
+const PAGES={'tong-quan':['s-tq','s-dt','s-tq2'],'theo-thang':['s-thang'],'nhom-dich-vu':['s-nhom'],'san-luong':['s-sl'],'trong-tam':['s-tt'],'bien-dong':['s-bd'],'danh-muc-goi':['s-goi'],'theo-doi':['s-td'],'dich-vu':['s-ct']};
 function showPage(p){ if(!PAGES[p]) p='tong-quan';
   Object.values(PAGES).flat().forEach(id=>document.getElementById(id).hidden=!PAGES[p].includes(id));
   document.querySelectorAll('.nb').forEach(b=>{const on=b.dataset.p===p;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false');if(on&&innerWidth<=900)b.scrollIntoView({inline:'center',block:'nearest'})});
