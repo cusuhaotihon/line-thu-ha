@@ -519,7 +519,8 @@ function calc(){
   const svc=DATA.svc.map(s=>{
     const ytd=sum(s.dt,y0,L), py=sum(s.dt,0,P), scn=sum(s.scn,y0,L), spy=sum(s.scn,0,P);
     const t=s.dt[L]||0, tp=s.dt[L-1]||0;
-    const o={...s, ytd, py, yoy: py? ytd/py-1 : null, scnY:scn, scnPy:spy, t, tp, mom: tp? t/tp-1 : null, stop:/dừng/i.test(s.tt)};
+    const kd=String(s.kt||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/), ky=kd?(+kd[3]<100?2000+ +kd[3]:+kd[3]):0, kIdx=kd?(ky-2025)*12+ +kd[2]-1:-99, part=kIdx>0&&kIdx<=P;
+    const o={...s, ytd, py, part, ktM:kd?String(kd[2]).padStart(2,'0')+'/'+ky:'', yoy: py&&!part? ytd/py-1 : null, scnY:scn, scnPy:spy, t, tp, mom: tp? t/tp-1 : null, stop:/dừng/i.test(s.tt)};
     const g=groups.get(s.nhom)||{nhom:s.nhom,n:0,on:0,ytd:0,py:0,scn:0,spy:0,t:0,tp:0,m:new Array(24).fill(0)};
     g.n++; if(t>0) g.on++; g.ytd+=ytd; g.py+=py; g.scn+=scn; g.spy+=spy; g.t+=t; g.tp+=tp; s.dt.forEach((v,i)=>g.m[i]+=v);
     groups.set(s.nhom,g); return o;
@@ -608,6 +609,7 @@ function renderNhom(c){
 }
 
 function tags(s){let h='';if(/dừng/i.test(s.tt))h+='<span class="tag t-stop">'+esc(s.tt)+'</span>';else if(/trọng tâm/i.test(s.tt))h+='<span class="tag t-focus">Trọng tâm</span>';else if(s.tt&&!/không đánh giá/i.test(s.tt))h+='<span class="tag t-warn">'+esc(s.tt)+'</span>';if(/mới|dưới 6/i.test(s.xl))h+='<span class="tag t-new">'+esc(s.xl)+'</span>';return h}
+const mz=x=>x?money(x):'<span class="z">–</span>';
 function renderDV(c){
   const fn=document.getElementById('f-nhom').value, ft=document.getElementById('f-tt').value, q=document.getElementById('f-q').value.trim().toLowerCase();
   let rows=c.svc.filter(s=>(!fn||s.nhom===fn)&&(!q||s.ten.toLowerCase().includes(q)||s.ma.toLowerCase().includes(q))&&(ft!=='on'||s.t>0)&&(ft!=='stop'||s.stop)&&(s.ytd||s.py||s.t));
@@ -615,7 +617,7 @@ function renderDV(c){
   const ml=mLabel(c.L); const cols=[['ten','Dịch vụ','l'],['nhom','Nhóm','l'],['ytd','DTKH lũy kế'],['py','Cùng kỳ 2025'],['yoy','Tăng trưởng'],['scnY','DT SCN lũy kế'],['t','DTKH '+ml],['mom','So tháng trước']];
   const t=document.getElementById('t-dv');
   t.tHead.innerHTML='<tr><th class="l">#</th>'+cols.map(([k2,n,l])=>`<th class="${l||''}" data-k="${k2}">${n}${S.sort.k===k2?(S.sort.d<0?' ▼':' ▲'):''}</th>`).join('')+'</tr>';
-  t.tBodies[0].innerHTML=rows.map((s,i)=>`<tr><td class="l">${i+1}</td><td class="l"><b>${esc(s.ten)}</b>${tags(s)}</td><td class="l"><span class="sw" style="background:${c.colorOf[s.nhom]}"></span>${esc(s.nhom)}</td><td><b>${money(s.ytd)}</b></td><td>${money(s.py)}</td><td>${s.yoy==null?'<span class="bdg t-new">Mới</span>':badge(s.yoy)}</td><td>${money(s.scnY)}</td><td>${money(s.t)}</td><td>${badge(s.mom)}</td></tr>`).join('');
+  t.tBodies[0].innerHTML=rows.map((s,i)=>`<tr><td class="l">${i+1}</td><td class="l"><b>${esc(s.ten)}</b>${tags(s)}</td><td class="l"><span class="sw" style="background:${c.colorOf[s.nhom]}"></span>${esc(s.nhom)}</td><td><b>${mz(s.ytd)}</b></td><td>${mz(s.py)}</td><td>${s.yoy==null?(s.part||!s.py?`<span class="bdg t-new" title="Khai trương ${esc(s.ktM)}, cùng kỳ chưa đủ tháng để so sánh">KT ${esc(s.ktM||'mới')}</span>`:'<span class="z">–</span>'):badge(s.yoy)}</td><td>${mz(s.scnY)}</td><td>${mz(s.t)}</td><td>${s.tp?badge(s.mom):(s.t?'<span class="bdg t-new">Mới</span>':'<span class="z">–</span>')}</td></tr>`).join('');
   const sm=(k2)=>rows.reduce((a,s)=>a+s[k2],0);
   t.tFoot.innerHTML=`<tr><td class="l" colspan="3">Tổng (${rows.length} dịch vụ)</td><td>${money(sm('ytd'))}</td><td>${money(sm('py'))}</td><td>${pct(sm('py')?sm('ytd')/sm('py')-1:null)}</td><td>${money(sm('scnY'))}</td><td>${money(sm('t'))}</td><td>${pct(sm('tp')?sm('t')/sm('tp')-1:null)}</td></tr>`;
   t.tHead.querySelectorAll('th[data-k]').forEach(th=>th.addEventListener('click',()=>{const k2=th.dataset.k;S.sort=S.sort.k===k2?{k:k2,d:-S.sort.d}:{k:k2,d:typeof rows[0]?.[k2]==='string'?1:-1};renderDV(calc())}));
@@ -727,7 +729,7 @@ function renderTT(c){
   t.tHead.innerHTML='<tr><th class="l">Dịch vụ</th><th class="l">Nhóm</th><th>Khai trương</th>'+cols.map(i=>`<th>T${i-11}</th>`).join('')+'<th>Lũy kế</th><th>So cùng kỳ</th><th>Tỷ trọng</th><th>±% tháng</th><th>TB mua gói</th><th>Gói đang bán</th><th class="l">Triển khai</th></tr>';
   t.tBodies[0].innerHTML=info.map(({s,ban,npk,tb,tbp,td})=>{const done=td.filter(r=>/khai trương/i.test(r.tt)).length;
     const tdTxt=td.length?`${done}/${td.length} gói đã khai trương`:'–';
-    return `<tr><td class="l"><b>${esc(s.ten)}</b>${/mới|dưới 6/i.test(s.xl)?'<span class="tag t-new">'+esc(s.xl)+'</span>':''}</td><td class="l" style="white-space:nowrap;font-size:12px"><span class="sw" style="background:${c.colorOf[s.nhom]}"></span>${esc(s.nhom)}</td><td>${esc(s.kt||'–')}</td>${cols.map(i=>s.dt[i]?`<td>${tr(s.dt[i])}</td>`:'<td class="z">–</td>').join('')}<td><b>${tr(s.ytd)}</b></td><td>${s.py?badge(s.yoy):'<span class="bdg t-new">Mới</span>'}</td><td>${nf1.format(s.ytd/T.ytd*100)}%</td><td>${badge(s.mom)}</td><td>${tb?nf0.format(tb)+' '+badge(tbp?tb/tbp-1:null):'–'}</td><td>${npk?ban+'/'+npk:'–'}</td><td class="l" style="font-size:12px;white-space:nowrap">${tdTxt}</td></tr>`}).join('');
+    return `<tr><td class="l"><b>${esc(s.ten)}</b>${/mới|dưới 6/i.test(s.xl)?'<span class="tag t-new">'+esc(s.xl)+'</span>':''}</td><td class="l" style="white-space:nowrap;font-size:12px"><span class="sw" style="background:${c.colorOf[s.nhom]}"></span>${esc(s.nhom)}</td><td>${esc(s.kt||'–')}</td>${cols.map(i=>s.dt[i]?`<td>${tr(s.dt[i])}</td>`:'<td class="z">–</td>').join('')}<td><b>${tr(s.ytd)}</b></td><td>${s.yoy!=null?badge(s.yoy):`<span class="bdg t-new" title="Cùng kỳ chưa đủ tháng để so sánh">KT ${esc(s.ktM||'mới')}</span>`}</td><td>${nf1.format(s.ytd/T.ytd*100)}%</td><td>${badge(s.mom)}</td><td>${tb?nf0.format(tb)+' '+badge(tbp?tb/tbp-1:null):'–'}</td><td>${npk?ban+'/'+npk:'–'}</td><td class="l" style="font-size:12px;white-space:nowrap">${tdTxt}</td></tr>`}).join('');
   const m=new Array(24).fill(0); F.forEach(s=>s.dt.forEach((v,i)=>m[i]+=v));
   t.tFoot.innerHTML=`<tr><td class="l">Tổng</td><td></td><td></td>${cols.map(i=>`<td>${tr(m[i])}</td>`).join('')}<td>${tr(T.ytd)}</td><td>${pct(T.py?T.ytd/T.py-1:null)}</td><td>100%</td><td>${pct(T.tp?T.t/T.tp-1:null)}</td><td>${nf0.format(tb)}</td><td></td><td></td></tr>`;
 }
