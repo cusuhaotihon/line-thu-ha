@@ -184,8 +184,8 @@ nav.side,.side{border:1.5px solid #d9cca6;box-shadow:0 14px 30px -6px rgba(40,28
 .sec-h{background:rgba(255,253,246,.92);border:1.5px solid #e2d6b4;border-radius:16px;padding:8px 14px;box-shadow:0 6px 14px -8px rgba(40,28,8,.3);width:fit-content;max-width:100%}
 .cv{background:#fffefa;border-radius:14px}
 
-#upd{position:fixed;right:22px;bottom:22px;z-index:99;max-width:340px;background:#fffdf6;border:1.5px solid #d9cca6;border-radius:20px;padding:16px 18px 14px;box-shadow:0 18px 40px -8px rgba(40,28,8,.4);transform:translateY(140%);transition:transform .35s ease}
-#upd.show{transform:none}
+#upd{position:fixed;right:22px;bottom:22px;z-index:99;max-width:340px;background:#fffdf6;border:1.5px solid #d9cca6;border-radius:20px;padding:16px 18px 14px;box-shadow:0 18px 40px -8px rgba(40,28,8,.4);transform:translateY(140%);visibility:hidden;transition:transform .35s ease,visibility .35s}
+#upd.show{transform:none;visibility:visible}
 #upd h4{margin:0 0 4px;font-size:16px;font-weight:900;color:#3b3426}
 #upd p{margin:0 0 12px;font-size:13px;color:#6b6350;line-height:1.45}
 #upd .row{display:flex;gap:8px;justify-content:flex-end}
@@ -265,6 +265,9 @@ nav.side,.side{border:1.5px solid #d9cca6;box-shadow:0 14px 30px -6px rgba(40,28
         <button class="btn g" id="mt-mo">Mở rộng tất cả</button>
       </div>
     </div>
+    <div class="card" style="--cc:#3e8f4c;margin-bottom:18px"><div class="ch"><span class="sq"></span><h3 id="mtt-h">⭐ Sản phẩm trọng tâm theo tháng</h3></div>
+      <div class="cb"><div class="tw"><table id="t-thang-tt"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+      <p class="note">Các dịch vụ được đánh giá "Trọng tâm". Dòng "Tỷ trọng trong tổng" cho biết nhóm trọng tâm chiếm bao nhiêu % doanh thu từng tháng.</p></div></div>
     <div class="card" style="--cc:#0ea5e9"><div class="ch"><span class="sq"></span><h3 id="mt-h">Bảng doanh thu theo tháng</h3></div>
       <div class="cb"><div class="tw" style="max-height:640px"><table id="t-thang"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
       <p class="note">Cột cuối so sánh tổng năm đang xem với cùng các tháng năm trước.</p></div></div>
@@ -342,6 +345,9 @@ nav.side,.side{border:1.5px solid #d9cca6;box-shadow:0 14px 30px -6px rgba(40,28
       </div>
     </div>
     <div class="kpis" id="gp-kpi"></div>
+    <div class="card" style="--cc:#3e8f4c;margin-bottom:22px"><div class="ch"><span class="sq"></span><h3 id="gpt-h">⭐ Gói của sản phẩm trọng tâm</h3></div>
+      <div class="cb"><div class="tw" style="max-height:620px"><table id="t-goi-tt"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+      <p class="note">Toàn bộ gói của các dịch vụ "Trọng tâm", theo tháng đang chọn ở trên (không áp dụng bộ lọc nhóm, trạng thái, tìm kiếm).</p></div></div>
     <div class="pgrid" id="gp-grid"></div>
     <p class="note">Số bán hàng lấy từ tab BUNDLE RAW (bảng Doanh thu 2026); trạng thái triển khai và ngày khai trương lấy từ bảng Theo dõi tiến độ triển khai DVSCN (tab 2026 T12, PM VNP là Thu Hà). Ngừng = không phát sinh 3 tháng liền; Mới mở = phát sinh lần đầu trong 2 tháng gần nhất.</p>
   </section>
@@ -583,6 +589,18 @@ function renderThang(c){
   t.tBodies[0].querySelectorAll('tr.grp').forEach(r=>r.addEventListener('click',()=>{const g=r.dataset.g;MT.open.has(g)?MT.open.delete(g):MT.open.add(g);renderThang(calc())}));
   document.getElementById('mt-mo').textContent=MT.open.size>=groups.length?'Thu gọn tất cả':'Mở rộng tất cả';
   renderSvcM(c,k,y,o,last,cols,prevOf,cell);
+  renderThangTT(c,k,y,o,last,cols,prevOf,cell);
+}
+function renderThangTT(c,k,y,o,last,cols,prevOf,cell){
+  const F=c.svc.filter(s=>/trọng tâm/i.test(s.tt)).map(s=>({s,T:sum(s[k],o,last),P:prevOf(s[k])})).sort((a,b)=>b.T-a.T);
+  document.getElementById('mtt-h').textContent=`⭐ Sản phẩm trọng tâm: ${k==='dt'?'DTKH':'DT SCN'} từng tháng năm ${y}`;
+  const t=document.getElementById('t-thang-tt'); const tr=v=>nf0.format(Math.round(v/1e6));
+  t.tHead.innerHTML='<tr><th class="l">Dịch vụ</th><th class="l">Khai trương</th>'+cols.map(i=>`<th>T${i-o+1}</th>`).join('')+`<th>Tổng ${y===2026?'lũy kế':'năm'}</th><th>Tỷ trọng</th><th>±% tháng</th><th>${y===2026?'So cùng kỳ':''}</th></tr>`;
+  const GT=F.reduce((a,r)=>a+r.T,0);
+  t.tBodies[0].innerHTML=F.map(r=>{const a=r.s[k],c1=a[last]||0,p=a[last-1]||0;return `<tr><td class="l"><b>${esc(r.s.ten)}</b>${/mới|dưới 6/i.test(r.s.xl)?'<span class="tag t-new">'+esc(r.s.xl)+'</span>':''}</td><td class="l">${esc(r.s.kt||'–')}</td>${cols.map(i=>cell(a[i])).join('')}<td><b>${tr(r.T)}</b></td><td>${GT?nf1.format(r.T/GT*100)+'%':''}</td><td>${p?badge(c1/p-1):(c1?'<span class="bdg t-new">Mới</span>':'')}</td>${r.P==null?'<td></td>':`<td>${r.P?badge(r.T/r.P-1):(r.T?'<span class="bdg t-new">Mới</span>':'')}</td>`}</tr>`}).join('');
+  const m=new Array(24).fill(0),all=new Array(24).fill(0); F.forEach(r=>r.s[k].forEach((v,i)=>m[i]+=v)); c.svc.forEach(s=>s[k].forEach((v,i)=>all[i]+=v));
+  const PP=prevOf(m), A=sum(all,o,last);
+  t.tFoot.innerHTML=`<tr><td class="l">Tổng trọng tâm</td><td></td>${cols.map(i=>`<td>${tr(m[i])}</td>`).join('')}<td>${tr(GT)}</td><td>100%</td><td>${m[last-1]?pct(m[last]/m[last-1]-1):''}</td><td>${PP==null?'':pct(PP?GT/PP-1:null)}</td></tr><tr><td class="l">Tỷ trọng trong tổng</td><td></td>${cols.map(i=>`<td>${all[i]?nf1.format(m[i]/all[i]*100)+'%':''}</td>`).join('')}<td>${A?nf1.format(GT/A*100)+'%':''}</td><td></td><td></td><td></td></tr>`;
 }
 function renderSvcM(c,k,y,o,last,cols,prevOf,cell){
   const sn=document.getElementById('ms-n');
@@ -739,7 +757,7 @@ function catalog(c,M){
     const e={key:ma,ten:s.ten,nhom:s.nhom,s,pk:new Map()}; map.set(ma,e);
     for(const p of pk){ const born=p.tb.findIndex((v,i)=>v||p.goi[i]||p.dt[i]); const act=i=>i>=0&&(p.tb[i]||p.goi[i]||p.dt[i]);
       const st=born<0||born>M?null:![M,M-1,M-2].some(act)?'Ngừng':born>=M-1?'Mới mở':'Đang bán';
-      const o={g:p.g,ban:st,born,tb:p.tb[M]||0,goi:p.goi[M]||0,dt:p.dt[M]||0,dtp:p.dt[M-1]||0,lk:sum(p.dt,12,Math.max(12,M))};
+      const o={g:p.g,ban:st,born,tb:p.tb[M]||0,tbp:p.tb[M-1]||0,goi:p.goi[M]||0,dt:p.dt[M]||0,dtp:p.dt[M-1]||0,lk:sum(p.dt,12,Math.max(12,M))};
       if(st){e.pk.set(p.g,o); byCode[p.g.toUpperCase()]=e;} } }
   for(const r of DATA.td||[]){ let e=byCode[r.goi.toUpperCase()];
     if(!e){ const n=norm(r.dv); e=[...map.values()].find(x=>{const m=norm(x.ten);return m&&n&&(m===n||m.includes(n)||n.includes(m))}); }
@@ -765,6 +783,7 @@ function renderGoi(c){
     kpi('#10b981','','share',nf0.format(R.filter(p=>p.ban==='Đang bán'||p.ban==='Mới mở').length),'Gói đang bán',`Tháng ${ml}`,''),
     kpi('#3b82f6','','cal',nf0.format(R.filter(p=>p.td&&p.td.tt==='Đang triển khai').length),'Gói đang triển khai','Theo bảng theo dõi tiến độ',''),
     kpi('#ec4899','','money',money(R.reduce((a,p)=>a+p.dt,0)),'Doanh thu gói',`Tháng ${ml}`,badge(R.reduce((a,p)=>a+p.dtp,0)?R.reduce((a,p)=>a+p.dt,0)/R.reduce((a,p)=>a+p.dtp,0)-1:null))].join('');
+  renderGoiTT(c,all,M);
   const grid=document.getElementById('gp-grid');
   if(!list.length){grid.innerHTML='<div class="empty">Không có gói nào khớp bộ lọc.</div>';return;}
   grid.innerHTML=list.map((x,k)=>{ const rows=[...x.rows].sort((a,b)=>(a.ban==='Ngừng')-(b.ban==='Ngừng')||b.dt-a.dt||b.tb-a.tb||a.g.localeCompare(b.g,'vi',{numeric:true}));
@@ -774,6 +793,20 @@ function renderGoi(c){
       <div class="tw"><table class="pt"><thead><tr><th class="l">Gói cước</th><th class="l">Triển khai</th><th class="l">Bán hàng</th><th class="l">Khai trương</th><th>Thuê bao</th><th>Lượt mua</th><th>Doanh thu</th><th>±% tháng</th></tr></thead><tbody>
       ${rows.map(p=>`<tr${p.ban==='Ngừng'?' class="off"':''}><td class="l"><b>${esc(p.g)}</b></td><td class="l">${pill(p.td&&p.td.tt)}</td><td class="l">${pill(p.ban)}</td><td class="l">${esc(p.td&&p.td.kt?p.td.kt:(p.born>=0?mLabel(p.born):''))||'<span class="z">–</span>'}</td><td>${p.ban?nf0.format(p.tb):'<span class="z">–</span>'}</td><td>${p.ban?nf0.format(p.goi):'<span class="z">–</span>'}</td><td>${p.ban?money(p.dt):'<span class="z">–</span>'}</td><td>${p.dtp?badge(p.dt/p.dtp-1):'<span class="z">–</span>'}</td></tr>`).join('')}
       </tbody></table></div></article>`}).join('');
+}
+function renderGoiTT(c,all,M){
+  const ml=mLabel(M), pl=mLabel(M-1);
+  const L=all.filter(e=>/trọng tâm/i.test(e.s.tt||'')).map(e=>{const rows=[...e.pk.values()].sort((a,b)=>(a.ban==='Ngừng')-(b.ban==='Ngừng')||b.dt-a.dt||b.tb-a.tb||a.g.localeCompare(b.g,'vi',{numeric:true}));
+    return {e,rows,dt:rows.reduce((a,p)=>a+p.dt,0),dtp:rows.reduce((a,p)=>a+p.dtp,0),tb:rows.reduce((a,p)=>a+p.tb,0),tbp:rows.reduce((a,p)=>a+(p.tbp||0),0),goi:rows.reduce((a,p)=>a+p.goi,0),lk:rows.reduce((a,p)=>a+p.lk,0)}}).sort((a,b)=>b.dt-a.dt);
+  const R=L.flatMap(x=>x.rows), on=R.filter(p=>p.ban==='Đang bán'||p.ban==='Mới mở').length;
+  document.getElementById('gpt-h').textContent=`⭐ Gói của sản phẩm trọng tâm · tháng ${ml} (${R.length} gói, ${on} đang bán, ${L.length} dịch vụ)`;
+  const z='<span class="z">–</span>', bd=(a,b)=>b?badge(a/b-1):(a?'<span class="bdg t-new">Mới</span>':z);
+  const t=document.getElementById('t-goi-tt');
+  t.tHead.innerHTML=`<tr><th class="l">Dịch vụ / gói</th><th class="l">Triển khai</th><th class="l">Bán hàng</th><th class="l">Khai trương</th><th>TB ${pl}</th><th>TB ${ml}</th><th>±% TB</th><th>Lượt mua</th><th>Doanh thu</th><th>±% DT</th><th>DT lũy kế 2026</th></tr>`;
+  t.tBodies[0].innerHTML=L.map(x=>`<tr class="grp open"><td class="l" colspan="4">${esc(x.e.ten)} <small style="color:#a89f86;font-weight:600">· ${esc(x.e.nhom)} · ${x.rows.length} gói</small></td><td>${nf0.format(x.tbp)}</td><td><b>${nf0.format(x.tb)}</b></td><td>${bd(x.tb,x.tbp)}</td><td>${nf0.format(x.goi)}</td><td><b>${money(x.dt)}</b></td><td>${bd(x.dt,x.dtp)}</td><td>${money(x.lk)}</td></tr>`+
+    x.rows.map(p=>`<tr class="sub${p.ban==='Ngừng'?' off':''}"><td class="l"><b>${esc(p.g)}</b></td><td class="l">${pill(p.td&&p.td.tt)}</td><td class="l">${pill(p.ban)}</td><td class="l">${esc(p.td&&p.td.kt?p.td.kt:(p.born>=0?mLabel(p.born):''))||z}</td><td>${p.ban?nf0.format(p.tbp||0):z}</td><td>${p.ban?nf0.format(p.tb):z}</td><td>${p.ban?bd(p.tb,p.tbp):z}</td><td>${p.ban?nf0.format(p.goi):z}</td><td>${p.ban?money(p.dt):z}</td><td>${p.dtp?badge(p.dt/p.dtp-1):z}</td><td>${p.lk?money(p.lk):z}</td></tr>`).join('')).join('')||'<tr><td colspan="11" style="text-align:center;color:#a89f86">Chưa có gói</td></tr>';
+  const T=k=>L.reduce((a,x)=>a+x[k],0);
+  t.tFoot.innerHTML=`<tr><td class="l" colspan="4">Tổng trọng tâm</td><td>${nf0.format(T('tbp'))}</td><td>${nf0.format(T('tb'))}</td><td>${T('tbp')?pct(T('tb')/T('tbp')-1):''}</td><td>${nf0.format(T('goi'))}</td><td>${money(T('dt'))}</td><td>${T('dtp')?pct(T('dt')/T('dtp')-1):''}</td><td>${money(T('lk'))}</td></tr>`;
 }
 ['gp-m','gp-n','gp-st','gp-q'].forEach(id=>document.getElementById(id).addEventListener('input',()=>renderGoi(calc())));
 
